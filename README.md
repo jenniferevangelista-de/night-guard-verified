@@ -1,7 +1,7 @@
 # 🌙 Night Guard Verified
 
 **▶ Try it live: [jenniferevangelista-de.github.io/night-guard-verified/](https://jenniferevangelista-de.github.io/night-guard-verified/)** · no wallet, no install: every answer is read live from Concordium testnet in your browser.  
-**▶ Demo video (2:30):** VIDEO_LINK
+**▶ Demo video (2:30):** [youtu.be/fcVf8fx5y5s](https://youtu.be/fcVf8fx5y5s)
 
 **Before Lucy, 74, pays an agent, Night Guard asks the Concordium Agent Registry one question: who answers for it?** The answer comes back in a fraction of a second, in plain words: **STOP**, **ASK ANA** (her daughter decides) or **OK**.
 
