@@ -1,0 +1,125 @@
+# 🌙 Night Guard Verified
+
+**▶ Try it live: [jenniferevangelista-de.github.io/night-guard-verified/](https://jenniferevangelista-de.github.io/night-guard-verified/)** · no wallet, no install: every answer is read live from Concordium testnet in your browser.  
+**▶ Demo video (2:30):** VIDEO_LINK
+
+**Before Lucy, 74, pays an agent, Night Guard asks the Concordium Agent Registry one question: who answers for it?** The answer comes back in a fraction of a second, in plain words: **STOP**, **ASK ANA** (her daughter decides) or **OK**.
+
+Built for the [Concordium Trusted Agents Hackathon](https://www.encodeclub.com/programmes/concordium-trusted-agents-hackathon). Night Guard is a wallet guardian that already runs on Solana; this project makes it accountable on Concordium and teaches it to demand the same from every agent that asks for money.
+
+## Measured on Concordium testnet
+
+| **1,595** | **548** | **680** | **0.27 s** |
+|:-:|:-:|:-:|:-:|
+| agents registered on testnet, every one checked | pass the full check (34%) | would be stopped (43%) | median time of one full check (95% under 0.70 s) |
+
+Census of 1 December 2026, registry contract 12802 (on 15 November: 1,191 agents, 307 passing). What the 1,047 that do not pass look like:
+
+| Why | Agents | What Lucy is told |
+|---|--:|---|
+| Public card cannot be read | 363 | STOP: this agent hides who it is |
+| Revoked by its owner | 289 | STOP: this agent was switched off |
+| Card changed after registration | 25 | STOP: this agent changed its story |
+| Badge missing or incomplete in the card | 367 | ASK ANA: registered, but its badge is incomplete |
+
+Reproduce it: `npm run census` (tens of minutes, read-only, writes [docs/census.json](docs/census.json)). The census judges the registry record alone, as if the address to be paid were already linked.
+
+## How it works
+
+![Architecture](docs/architecture.svg)
+
+1. **Look up.** The request comes with a badge, or just with the address to be paid. For an address, the guardian asks the External Key Registry (CIS-8) which agent linked that key with its own signature. Then it runs the full badge check: on-chain record, status, Agent Card fetched and hashed, hash compared with the one pinned on chain.
+2. **Trust rule.** A small pure function turns that evidence into one verdict. A real badge shown without a linked address is never enough, because a badge can be copied. A verified owner is not the same as a safe payment: new agents and amounts above Lucy's limit go to her family.
+3. **One sentence.** Big letters, plain words, the reasons listed under it.
+4. **Record.** Evidence, verdict and decision become one record. Only its SHA-256 is meant to go on chain, never the message or personal data.
+
+If the registry does not answer, the guardian does not guess: no answer means no payment.
+
+## Concordium components
+
+| Component | What it does here | Status |
+|---|---|---|
+| Agent Registry (CIS-8004) and Verified by Concordium badge | every verdict is built on the agent's on-chain record and badge check | working, read live |
+| Agent Registry MCP server | the guardian's only source of truth: `agent_by_external_reference`, `check_badge`, `agent_by_token_address` | working, read live |
+| External Key Registry (CIS-8) | ties the Solana address that would be paid to a registered agent | working: Night Guard's Solana key is linked, and looking up that address returns agent #1204 |
+| Night Guard's own registration, Agent Card and badge | the guardian holds itself to the same rule | working: agent #1204, card pinned, badge valid |
+| Sponsored transactions (native, protocol 10 SDK) | a separate sponsor account signs and pays the fee, so Lucy needs no CCD for it | working: Lucy paid exactly 1 CCD and the sponsor paid the fee |
+| x402 payment | 402 with price and one-time reference, pay on chain with the reference in the memo, merchant verifies on chain and delivers once | working, with and without the sponsor |
+| Audit trail on testnet | one fingerprint per verdict | working: first fingerprint written on chain by the agent's own account |
+
+## Run it
+
+```bash
+npm test
+```
+
+```bash
+npm run live
+```
+
+```bash
+npm run serve
+```
+
+- `npm test`: 18 known-answer tests, no network. Three fixtures are real answers of the testnet registry.
+- `npm run live`: 5 checks against testnet with a known answer.
+- `npm run live:x402` and `npm run live:flow`: the x402 merchant and the whole decision flow, live, with no key.
+- Node 20 or newer. The guardian's core has no dependencies; the agent's own account and signing use `@concordium/web-sdk`.
+
+## Accounts and keys
+
+- **Every account the code uses is a disposable testnet account** opened in code by `scripts/agent-account.js` with a test identity from the official testnet identity provider (sample data, no real person). The seed is generated on the machine, lives only in `.secrets/` (ignored by git) and is never printed.
+- **No person's wallet is used by the code.** A human wallet appears only as the human in the story: Lucy pays and Ana approves in the browser wallet.
+- Testnet only. Nothing here can touch mainnet.
+
+### On chain so far (Concordium testnet, 16 November 2026)
+
+Five disposable test accounts (the fifth is the fee sponsor, below), each opened in code with the sample identity of the official testnet identity provider and funded by the free faucet: Night Guard `4CGiHv…Rptt`, the demo merchant `4sPGmf…KLrt`, Lucy `3Azzou…MNct`, Ana `4YU7w4…bEnF`.
+
+| What | Proof |
+|---|---|
+| First verdict on chain: fingerprint of a STOP on a revoked agent | [transaction](https://ccdexplorer.io/testnet/transaction/be225fe0eb73f03a8464acd9612aa359e7fa1f6ca845b539c3fa1c0e6802d880) |
+| Night Guard registered in the Agent Registry: agent #1204, badge `JyP9XHRsEgVnz5VDioFFj` | [transaction](https://ccdexplorer.io/testnet/transaction/754564b2ae6b102cddf65c287833c7b62dc14a70084d960bc5d2763c09e1c064) |
+| Demo merchant registered: agent #1205, badge `JyP9XJXMAhzipCixSXGhm` | [transaction](https://ccdexplorer.io/testnet/transaction/0b4a6479ee933d44396b2b23ff0b0deeabee5df60428ecf6e5c26738924307a1) |
+| Real x402 payment: 402 → Lucy pays 2 CCD with the order reference → merchant verifies on chain and delivers once (`scripts/live-pay.js`, 3/3) | [transaction](https://ccdexplorer.io/testnet/transaction/0c4bc9af6c290bb067d68e61c8ffc07e5cc934a23d7c5d1b8570135cc45be75f) |
+| Complete flow with no manual step (`scripts/flow-onchain.js`): 402 → Night Guard checks the registry → STOP "this agent hides who it is" → no payment → record fingerprint on chain | [transaction](https://ccdexplorer.io/testnet/transaction/c9c668ba9d6b2261a72a9deea6d3777cadb3186465c9eebb8d2bb5b29539df11) |
+
+Every run of the complete flow is saved in [docs/flows.json](docs/flows.json).
+
+**Agent Cards are published and pinned** (full cards published on 1 December 2026 and their new hash pinned on chain). The registry fetched each card, hashed it and confirmed the hash on chain (`verify_agent_card` match for both), and both badges are valid.
+
+| Agent | Card (unlisted gist) | Pinned on chain |
+|---|---|---|
+| Night Guard, #1204 | [card](https://gist.githubusercontent.com/jenniferevangelista-de/be9fb5d633b290520a23f0c20a343411/raw/agent-card.json) | [transaction](https://ccdexplorer.io/testnet/transaction/d02431c6913c4d6be11d7b3cb307230659cc0027d4348f95afa435fd25a6b7c4) |
+| Demo merchant, #1205 | [card](https://gist.githubusercontent.com/jenniferevangelista-de/7f80baf7d51831bec7c7b4d559e40bd0/raw/merchant-card.json) | [transaction](https://ccdexplorer.io/testnet/transaction/b093f26ae6d3fd87724b734eca9511ffe09d82faf0204281d2b0aafbf6374fda) |
+
+The served bytes were compared with the pinned SHA-256 by opening each public address: both match.
+
+**The branch where the guardian lets the payment through, end to end on testnet (16 November 2026):**
+
+| Case | What happened | Proof |
+|---|---|---|
+| 2 CCD | Night Guard: ASK ("a verified owner answers for this agent", but the agent was registered today, so the family decides) → Ana approved with her own signature → Lucy paid → the merchant verified on chain and delivered once → record fingerprint on chain | [Ana](https://ccdexplorer.io/testnet/transaction/ec8fd13eebb42b91f85a307dba1b82c95e4d1df92789765646b534cb2d55beeb) · [payment](https://ccdexplorer.io/testnet/transaction/db6652e3c8e3f8686b3332245a68b0952eb91ec79e655eb81a6ca89041b446ec) · [record](https://ccdexplorer.io/testnet/transaction/686e178658c3aa110b8ba231013892a59dfe1a242bdc28d054135de5755d9dfb) |
+| 60 CCD | same, above Lucy's limit of 50 | [Ana](https://ccdexplorer.io/testnet/transaction/204e6070ebcc65aecd233e0a3925ba6bd27e64d3f12033242882760fbbd6def9) · [payment](https://ccdexplorer.io/testnet/transaction/a4cb7c9845d63eb5cbd848c60c4720c3ae0af433e2d829d9f168678a2a0f8868) · [record](https://ccdexplorer.io/testnet/transaction/8bdac798d650c22441f36cbd969b52683b4272bafe2cc08f75ee68eb29af3414) |
+
+An agent younger than 7 days is never a straight OK. On 25 November, with both agents more than a week old, the registry check returned OK on its own for a 2 CCD payment, with no question to Ana: Lucy paid (the sponsor account paid the fee, [payment](https://ccdexplorer.io/testnet/transaction/4b8050fa3cdbc61c829dbcf076283660e40948b7a5b012aee5709a21b1e2ae92)), PharmaBot read the chain and delivered, and the record fingerprint went on chain ([record](https://ccdexplorer.io/testnet/transaction/f62f2f9076390cf8b6d0b2f747373db2b43243f7c79b7e5265e5abd1a8fbe48f)). **Solana key linked (16 Nov):** a disposable ed25519 key (holds nothing, kept only in `.secrets/`) signed the canonical bytes, the guardian's account registered it in CIS-8 ([registration](https://ccdexplorer.io/testnet/transaction/4b13094c9176a93ac8c940e79e90ecff01753c8445779aa3cf7fe1d8cd1ed5e2)) and pointed agent #1204 at it ([external reference](https://ccdexplorer.io/testnet/transaction/f1a7045d2663f864d0181bbf70cadc056642a9b7cc11d489bcef6a46e0994af8)). The lookup by that Solana address returns agent #1204.
+
+**On-screen demo:** it uses our own test agents: PharmaBot asking 2 CCD gives OK, asking 60 CCD gives ASK ANA, and the same badge asking for another account gives STOP. `?who=<badge or Solana address>` checks any agent and lists the real runs above with a link to every transaction. A browser holds no keys, so the payment itself is shown from the recorded runs, not made on the page.
+
+**Sponsored fee (16 Nov):** a fifth test account (`456hUr…jgg`, funded by the free faucet) signs the same transaction as Lucy and pays its fee. Result measured from balances: Lucy −1 CCD exactly (the price), merchant +1 CCD, sponsor −4.46 CCD (the fee). [payment](https://ccdexplorer.io/testnet/transaction/41cc2fd582a1fdb3c147905b69b7ba2a40c797b5855f34174ef76eb7527bc3f5). The whole flow also ran with the sponsor: Ana approves, [Lucy pays with the sponsor covering the fee](https://ccdexplorer.io/testnet/transaction/20c8ef7501a52fb0ab896e377a62d45e0b01fd3700b39d3301324595f6f2a193), the merchant verifies on chain and delivers, [the record's fingerprint is written](https://ccdexplorer.io/testnet/transaction/096383ff7afe9f7c67f8239823ba3a9d92bedebd9094165e22e6400615224b84). In production whoever runs the sponsor key pays all fees, so it needs a per-payment cap; the testnet sponsor is a disposable account.
+
+
+
+## Where it breaks
+
+- **It answers "who is accountable", not "is this honest".** A registered owner can still run a scam. That is why large amounts and new agents go to the family even when everything checks out.
+- **A badge alone proves nothing about the sender.** Without a linked address the guardian can only say "ask your family".
+- **Almost nobody links an external key yet.** On testnet the indexer lists a single external key, so today most honest agents would land on ASK ANA, not OK.
+- **It depends on one hosted service.** If the registry is down the guardian stops everything, which is safe but not useful.
+- **Sample requests.** In the demo the payment requests are samples and no payment is made; the registry answers are live.
+
+## Status
+
+Solo project by Jennifer Evangelista.
+
+Every person here (Lucy, Ana) is fictional. Testnet only.

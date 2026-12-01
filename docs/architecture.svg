@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 520" font-family="system-ui, Segoe UI, Roboto, sans-serif" font-size="14">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#55607e"/></marker>
+  </defs>
+  <rect width="980" height="520" fill="#f6f3ec"/>
+  <text x="24" y="34" font-size="20" font-weight="700" fill="#0f1b3d">Night Guard Verified: who answers for the agent that asks for money?</text>
+
+  <!-- people and agents -->
+  <rect x="24" y="70" width="190" height="92" rx="12" fill="#fff" stroke="#e3ddd0" stroke-width="2"/>
+  <text x="40" y="98" font-weight="700" fill="#0f1b3d">An agent asks Lucy</text>
+  <text x="40" y="120" fill="#55607e">"Pay 20 USDC"</text>
+  <text x="40" y="140" fill="#55607e">+ a badge or an address</text>
+
+  <rect x="24" y="386" width="190" height="92" rx="12" fill="#fff" stroke="#e3ddd0" stroke-width="2"/>
+  <text x="40" y="414" font-weight="700" fill="#0f1b3d">Ana, her daughter</text>
+  <text x="40" y="436" fill="#55607e">approves or refuses</text>
+  <text x="40" y="456" fill="#55607e">with her own signature</text>
+
+  <!-- guardian -->
+  <rect x="290" y="70" width="300" height="408" rx="16" fill="#0f1b3d"/>
+  <text x="312" y="102" font-weight="700" font-size="17" fill="#fff">Night Guard (the guardian)</text>
+  <rect x="312" y="120" width="256" height="74" rx="10" fill="#fff"/>
+  <text x="326" y="146" font-weight="700" fill="#0f1b3d">1. Look up</text>
+  <text x="326" y="166" fill="#55607e">Who linked this address?</text>
+  <text x="326" y="184" fill="#55607e">Is the badge real and intact?</text>
+  <rect x="312" y="206" width="256" height="92" rx="10" fill="#fff"/>
+  <text x="326" y="232" font-weight="700" fill="#0f1b3d">2. Trust rule (tested)</text>
+  <text x="326" y="252" fill="#c62828" font-weight="700">STOP</text><text x="372" y="252" fill="#55607e">nobody answers for it</text>
+  <text x="326" y="270" fill="#a35a00" font-weight="700">ASK</text><text x="372" y="270" fill="#55607e">the family decides</text>
+  <text x="326" y="288" fill="#1b7a43" font-weight="700">OK</text><text x="372" y="288" fill="#55607e">verified owner, small amount</text>
+  <rect x="312" y="310" width="256" height="64" rx="10" fill="#fff"/>
+  <text x="326" y="336" font-weight="700" fill="#0f1b3d">3. One sentence for Lucy</text>
+  <text x="326" y="356" fill="#55607e">big letters, plain words</text>
+  <rect x="312" y="386" width="256" height="74" rx="10" fill="#fff"/>
+  <text x="326" y="412" font-weight="700" fill="#0f1b3d">4. Record</text>
+  <text x="326" y="432" fill="#55607e">evidence + verdict + decision</text>
+  <text x="326" y="450" fill="#55607e">only its SHA-256 leaves the device</text>
+
+  <!-- concordium -->
+  <rect x="670" y="70" width="286" height="408" rx="16" fill="#fff" stroke="#3a3fd8" stroke-width="2"/>
+  <text x="692" y="102" font-weight="700" font-size="17" fill="#3a3fd8">Concordium testnet</text>
+  <rect x="692" y="120" width="242" height="74" rx="10" fill="#eef0ff"/>
+  <text x="706" y="146" font-weight="700" fill="#0f1b3d">Agent Registry MCP server</text>
+  <text x="706" y="166" fill="#55607e">agent_by_external_reference</text>
+  <text x="706" y="184" fill="#55607e">check_badge</text>
+  <rect x="692" y="206" width="242" height="74" rx="10" fill="#eef0ff"/>
+  <text x="706" y="232" font-weight="700" fill="#0f1b3d">Agent Registry (CIS-8004)</text>
+  <text x="706" y="252" fill="#55607e">owner, status, card hash</text>
+  <text x="706" y="270" fill="#55607e">Verified by Concordium badge</text>
+  <rect x="692" y="292" width="242" height="74" rx="10" fill="#eef0ff"/>
+  <text x="706" y="318" font-weight="700" fill="#0f1b3d">External Key Registry (CIS-8)</text>
+  <text x="706" y="338" fill="#55607e">Solana key linked to the agent</text>
+  <text x="706" y="356" fill="#55607e">by the key's own signature</text>
+  <rect x="692" y="386" width="242" height="74" rx="10" fill="#eef0ff"/>
+  <text x="706" y="412" font-weight="700" fill="#0f1b3d">Audit trail</text>
+  <text x="706" y="432" fill="#55607e">one fingerprint per verdict,</text>
+  <text x="706" y="450" fill="#55607e">visible on CCDExplorer</text>
+
+  <!-- arrows -->
+  <path d="M214 116H286" stroke="#55607e" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M568 157H688" stroke="#55607e" stroke-width="2" marker-end="url(#a)" marker-start="url(#a)"/>
+  <path d="M813 194V204M813 280V290" stroke="#55607e" stroke-width="2"/>
+  <path d="M568 423H688" stroke="#55607e" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M312 432H218" stroke="#55607e" stroke-width="2" marker-end="url(#a)" marker-start="url(#a)"/>
+  <text x="600" y="148" fill="#55607e" font-size="12">live read</text>
+  <text x="596" y="414" fill="#55607e" font-size="12">hash only</text>
+</svg>

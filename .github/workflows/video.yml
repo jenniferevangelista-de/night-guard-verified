@@ -1,0 +1,24 @@
+name: demo video
+on: workflow_dispatch
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-noto-color-emoji
+      - run: pip install -q edge-tts==7.4.2 playwright==1.49.1 && python -m playwright install --with-deps chromium
+      - run: npm ci --silent || npm install --silent
+      - run: (node scripts/serve.js &) && sleep 2 && python video/build.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: night-guard-video
+          path: |
+            video/out/night-guard-verified.mp4
+            video/out/report.json
+            video/out/s*.png

@@ -1,0 +1,538 @@
+[
+ {
+  "at": "2026-11-16T03:16:49.349Z",
+  "network": "testnet",
+  "record": {
+   "v": 1,
+   "at": "2026-11-16T03:16:44.155Z",
+   "guardian": "night-guard",
+   "request": {
+    "from": "PharmaBot",
+    "amount": 2,
+    "currency": "CCD",
+    "payee": "4sPGmfGr257NUVUNo1wdJS8kpMrvw17dSE9Fi8xu8jsATzKLrt"
+   },
+   "evidence": {
+    "network": "testnet",
+    "asked": "JyP9XJXMAhzipCixSXGhm",
+    "kind": "ccd",
+    "linked": true,
+    "badge": "JyP9XJXMAhzipCixSXGhm",
+    "agent": 1205,
+    "owner": "4sPGmfGr257NUVUNo1wdJS8kpMrvw17dSE9Fi8xu8jsATzKLrt",
+    "status": "Active",
+    "card_sha256": null,
+    "pinned_sha256": null,
+    "badge_valid": false
+   },
+   "verdict": "STOP",
+   "reasons": [
+    {
+     "id": "registered",
+     "ok": true
+    },
+    {
+     "id": "active",
+     "ok": true
+    },
+    {
+     "id": "card_missing",
+     "ok": false
+    }
+   ],
+   "decision": {
+    "by": "lucy",
+    "action": "not_sent"
+   },
+   "payment": null
+  },
+  "fingerprint": "0d96a0d0e827b5b37e46fbf44b2aea76d50e86f4560e0cc2b060bf06cb35a11d",
+  "anchorTx": "c9c668ba9d6b2261a72a9deea6d3777cadb3186465c9eebb8d2bb5b29539df11",
+  "steps": [
+   {
+    "what": "PharmaBot answered 402: 2 CCD to 4sPGmf…, badge JyP9XJXMAhzipCixSXGhm"
+   },
+   {
+    "what": "Night Guard: STOP — This agent hides who it is (1465 ms)",
+    "verdict": "STOP",
+    "reasons": [
+     "card_missing"
+    ]
+   },
+   {
+    "what": "No payment was made"
+   },
+   {
+    "what": "Night Guard wrote the record's fingerprint on chain: 0d96a0d0e827…",
+    "explorer": "https://ccdexplorer.io/testnet/transaction/c9c668ba9d6b2261a72a9deea6d3777cadb3186465c9eebb8d2bb5b29539df11",
+    "tx": "c9c668ba9d6b2261a72a9deea6d3777cadb3186465c9eebb8d2bb5b29539df11"
+   }
+  ]
+ },
+ {
+  "at": "2026-11-16T18:02:11.490Z",
+  "network": "testnet",
+  "record": {
+   "v": 1,
+   "at": "2026-11-16T18:01:42.673Z",
+   "guardian": "night-guard",
+   "request": {
+    "from": "PharmaBot",
+    "amount": 2,
+    "currency": "CCD",
+    "payee": "4sPGmfGr257NUVUNo1wdJS8kpMrvw17dSE9Fi8xu8jsATzKLrt"
+   },
+   "evidence": {
+    "network": "testnet",
+    "asked": "JyP9XJXMAhzipCixSXGhm",
+    "kind": "ccd",
+    "linked": true,
+    "badge": "JyP9XJXMAhzipCixSXGhm",
+    "agent": 1205,
+    "owner": "4sPGmfGr257NUVUNo1wdJS8kpMrvw17dSE9Fi8xu8jsATzKLrt",
+    "status": "Active",
+    "card_sha256": "e3c742de82b823851ee8961a187038e845847f9369a7f3fe9429037575c9fff8",
+    "pinned_sha256": "e3c742de82b823851ee8961a187038e845847f9369a7f3fe9429037575c9fff8",
+    "badge_valid": true
+   },
+   "verdict": "ASK",
+   "reasons": [
+    {
+     "id": "registered",
+     "ok": true
+    },
+    {
+     "id": "active",
+     "ok": true
+    },
+    {
+     "id": "card_intact",
+     "ok": true
+    },
+    {
+     "id": "badge_valid",
+     "ok": true
+    },
+    {
+     "id": "key_linked",
+     "ok": true
+    },
+    {
+     "id": "new_agent",
+     "ok": false
+    }
+   ],
+   "decision": {
+    "by": "ana",
+    "action": "approved"
+   },
+   "payment": {
+    "tx": "db6652e3c8e3f8686b3332245a68b0952eb91ec79e655eb81a6ca89041b446ec",
+    "delivered": "refill #1042"
+   }
+  },
+  "fingerprint": "8d1eb7d7d47381dbe47fabe5a5549be9143506633ba729aacb215ba6871cb0b7",
+  "anchorTx": "686e178658c3aa110b8ba231013892a59dfe1a242bdc28d054135de5755d9dfb",
+  "steps": [
+   {
+    "what": "PharmaBot answered 402: 2 CCD to 4sPGmf…, badge JyP9XJXMAhzipCixSXGhm"
+   },
+   {
+    "what": "Night Guard: ASK — A verified owner answers for this agent (1481 ms)",
+    "verdict": "ASK",
+    "reasons": [
+     "new_agent"
+    ]
+   },
+   {
+    "what": "Ana approved with her own signature",
+    "explorer": "https://ccdexplorer.io/testnet/transaction/ec8fd13eebb42b91f85a307dba1b82c95e4d1df92789765646b534cb2d55beeb",
+    "tx": "ec8fd13eebb42b91f85a307dba1b82c95e4d1df92789765646b534cb2d55beeb"
+   },
+   {
+    "what": "Lucy paid",
+    "explorer": "https://ccdexplorer.io/testnet/transaction/db6652e3c8e3f8686b3332245a68b0952eb91ec79e655eb81a6ca89041b446ec",
+    "tx": "db6652e3c8e3f8686b3332245a68b0952eb91ec79e655eb81a6ca89041b446ec"
+   },
+   {
+    "what": "PharmaBot verified the payment on chain and delivered: refill #1042"
+   },
+   {
+    "what": "Night Guard wrote the record's fingerprint on chain: 8d1eb7d7d473…",
+    "explorer": "https://ccdexplorer.io/testnet/transaction/686e178658c3aa110b8ba231013892a59dfe1a242bdc28d054135de5755d9dfb",
+    "tx": "686e178658c3aa110b8ba231013892a59dfe1a242bdc28d054135de5755d9dfb"
+   }
+  ]
+ },
+ {
+  "at": "2026-11-16T18:02:43.447Z",
+  "network": "testnet",
+  "record": {
+   "v": 1,
+   "at": "2026-11-16T18:02:14.154Z",
+   "guardian": "night-guard",
+   "request": {
+    "from": "PharmaBot",
+    "amount": 60,
+    "currency": "CCD",
+    "payee": "4sPGmfGr257NUVUNo1wdJS8kpMrvw17dSE9Fi8xu8jsATzKLrt"
+   },
+   "evidence": {
+    "network": "testnet",
+    "asked": "JyP9XJXMAhzipCixSXGhm",
+    "kind": "ccd",
+    "linked": true,
+    "badge": "JyP9XJXMAhzipCixSXGhm",
+    "agent": 1205,
+    "owner": "4sPGmfGr257NUVUNo1wdJS8kpMrvw17dSE9Fi8xu8jsATzKLrt",
+    "status": "Active",
+    "card_sha256": "e3c742de82b823851ee8961a187038e845847f9369a7f3fe9429037575c9fff8",
+    "pinned_sha256": "e3c742de82b823851ee8961a187038e845847f9369a7f3fe9429037575c9fff8",
+    "badge_valid": true
+   },
+   "verdict": "ASK",
+   "reasons": [
+    {
+     "id": "registered",
+     "ok": true
+    },
+    {
+     "id": "active",
+     "ok": true
+    },
+    {
+     "id": "card_intact",
+     "ok": true
+    },
+    {
+     "id": "badge_valid",
+     "ok": true
+    },
+    {
+     "id": "key_linked",
+     "ok": true
+    },
+    {
+     "id": "new_agent",
+     "ok": false
+    },
+    {
+     "id": "large_amount",
+     "ok": false
+    }
+   ],
+   "decision": {
+    "by": "ana",
+    "action": "approved"
+   },
+   "payment": {
+    "tx": "a4cb7c9845d63eb5cbd848c60c4720c3ae0af433e2d829d9f168678a2a0f8868",
+    "delivered": "refill #1042"
+   }
+  },
+  "fingerprint": "64e25323cec9befef9539dfe4916f4925eb918da09616727d4688c7e5c09fbd8",
+  "anchorTx": "8bdac798d650c22441f36cbd969b52683b4272bafe2cc08f75ee68eb29af3414",
+  "steps": [
+   {
+    "what": "PharmaBot answered 402: 60 CCD to 4sPGmf…, badge JyP9XJXMAhzipCixSXGhm"
+   },
+   {
+    "what": "Night Guard: ASK — A verified owner answers for this agent (1506 ms)",
+    "verdict": "ASK",
+    "reasons": [
+     "new_agent",
+     "large_amount"
+    ]
+   },
+   {
+    "what": "Ana approved with her own signature",
+    "explorer": "https://ccdexplorer.io/testnet/transaction/204e6070ebcc65aecd233e0a3925ba6bd27e64d3f12033242882760fbbd6def9",
+    "tx": "204e6070ebcc65aecd233e0a3925ba6bd27e64d3f12033242882760fbbd6def9"
+   },
+   {
+    "what": "Lucy paid",
+    "explorer": "https://ccdexplorer.io/testnet/transaction/a4cb7c9845d63eb5cbd848c60c4720c3ae0af433e2d829d9f168678a2a0f8868",
+    "tx": "a4cb7c9845d63eb5cbd848c60c4720c3ae0af433e2d829d9f168678a2a0f8868"
+   },
+   {
+    "what": "PharmaBot verified the payment on chain and delivered: refill #1042"
+   },
+   {
+    "what": "Night Guard wrote the record's fingerprint on chain: 64e25323cec9…",
+    "explorer": "https://ccdexplorer.io/testnet/transaction/8bdac798d650c22441f36cbd969b52683b4272bafe2cc08f75ee68eb29af3414",
+    "tx": "8bdac798d650c22441f36cbd969b52683b4272bafe2cc08f75ee68eb29af3414"
+   }
+  ]
+ },
+ {
+  "at": "2026-11-16T18:03:15.486Z",
+  "network": "testnet",
+  "record": {
+   "v": 1,
+   "at": "2026-11-16T18:03:00.940Z",
+   "guardian": "night-guard",
+   "request": {
+    "from": "PharmaBot",
+    "amount": 60,
+    "currency": "CCD",
+    "payee": "4sPGmfGr257NUVUNo1wdJS8kpMrvw17dSE9Fi8xu8jsATzKLrt"
+   },
+   "evidence": {
+    "network": "testnet",
+    "asked": "JyP9XJXMAhzipCixSXGhm",
+    "kind": "ccd",
+    "linked": true,
+    "badge": "JyP9XJXMAhzipCixSXGhm",
+    "agent": 1205,
+    "owner": "4sPGmfGr257NUVUNo1wdJS8kpMrvw17dSE9Fi8xu8jsATzKLrt",
+    "status": "Active",
+    "card_sha256": "e3c742de82b823851ee8961a187038e845847f9369a7f3fe9429037575c9fff8",
+    "pinned_sha256": "e3c742de82b823851ee8961a187038e845847f9369a7f3fe9429037575c9fff8",
+    "badge_valid": true
+   },
+   "verdict": "ASK",
+   "reasons": [
+    {
+     "id": "registered",
+     "ok": true
+    },
+    {
+     "id": "active",
+     "ok": true
+    },
+    {
+     "id": "card_intact",
+     "ok": true
+    },
+    {
+     "id": "badge_valid",
+     "ok": true
+    },
+    {
+     "id": "key_linked",
+     "ok": true
+    },
+    {
+     "id": "new_agent",
+     "ok": false
+    },
+    {
+     "id": "large_amount",
+     "ok": false
+    }
+   ],
+   "decision": {
+    "by": "ana",
+    "action": "refused"
+   },
+   "payment": null
+  },
+  "fingerprint": "1639f88dd4599c14ee8294bbc4e7fb2263c79c6456b9d0b9868e26d7b2105208",
+  "anchorTx": "d328a7c45279fdf58fa926c468806d2a13abe80ebc947c8f544e9b9e7b800ac1",
+  "steps": [
+   {
+    "what": "PharmaBot answered 402: 60 CCD to 4sPGmf…, badge JyP9XJXMAhzipCixSXGhm"
+   },
+   {
+    "what": "Night Guard: ASK — A verified owner answers for this agent (1545 ms)",
+    "verdict": "ASK",
+    "reasons": [
+     "new_agent",
+     "large_amount"
+    ]
+   },
+   {
+    "what": "Ana refused with her own signature",
+    "explorer": "https://ccdexplorer.io/testnet/transaction/2de8d0debe122c847bf44fdbe0f92e6989806420ed854f86583e766016b508bc",
+    "tx": "2de8d0debe122c847bf44fdbe0f92e6989806420ed854f86583e766016b508bc"
+   },
+   {
+    "what": "No payment was made"
+   },
+   {
+    "what": "Night Guard wrote the record's fingerprint on chain: 1639f88dd459…",
+    "explorer": "https://ccdexplorer.io/testnet/transaction/d328a7c45279fdf58fa926c468806d2a13abe80ebc947c8f544e9b9e7b800ac1",
+    "tx": "d328a7c45279fdf58fa926c468806d2a13abe80ebc947c8f544e9b9e7b800ac1"
+   }
+  ]
+ },
+ {
+  "at": "2026-11-16T21:49:29.406Z",
+  "network": "testnet",
+  "record": {
+   "v": 1,
+   "at": "2026-11-16T21:49:11.878Z",
+   "guardian": "night-guard",
+   "request": {
+    "from": "PharmaBot",
+    "amount": 2,
+    "currency": "CCD",
+    "payee": "4sPGmfGr257NUVUNo1wdJS8kpMrvw17dSE9Fi8xu8jsATzKLrt"
+   },
+   "evidence": {
+    "network": "testnet",
+    "asked": "JyP9XJXMAhzipCixSXGhm",
+    "kind": "ccd",
+    "linked": true,
+    "badge": "JyP9XJXMAhzipCixSXGhm",
+    "agent": 1205,
+    "owner": "4sPGmfGr257NUVUNo1wdJS8kpMrvw17dSE9Fi8xu8jsATzKLrt",
+    "status": "Active",
+    "card_sha256": "e3c742de82b823851ee8961a187038e845847f9369a7f3fe9429037575c9fff8",
+    "pinned_sha256": "e3c742de82b823851ee8961a187038e845847f9369a7f3fe9429037575c9fff8",
+    "badge_valid": true
+   },
+   "verdict": "ASK",
+   "reasons": [
+    {
+     "id": "registered",
+     "ok": true
+    },
+    {
+     "id": "active",
+     "ok": true
+    },
+    {
+     "id": "card_intact",
+     "ok": true
+    },
+    {
+     "id": "badge_valid",
+     "ok": true
+    },
+    {
+     "id": "key_linked",
+     "ok": true
+    },
+    {
+     "id": "new_agent",
+     "ok": false
+    }
+   ],
+   "decision": {
+    "by": "ana",
+    "action": "approved"
+   },
+   "payment": {
+    "tx": "20c8ef7501a52fb0ab896e377a62d45e0b01fd3700b39d3301324595f6f2a193",
+    "delivered": "refill #1042"
+   }
+  },
+  "fingerprint": "ed6b0b35048c7de77b91bea7501ad7f4009152d89139a3b0dd84756bc9875eba",
+  "anchorTx": "096383ff7afe9f7c67f8239823ba3a9d92bedebd9094165e22e6400615224b84",
+  "steps": [
+   {
+    "what": "PharmaBot answered 402: 2 CCD to 4sPGmf…, badge JyP9XJXMAhzipCixSXGhm"
+   },
+   {
+    "what": "Night Guard: ASK — A verified owner answers for this agent (1686 ms)",
+    "verdict": "ASK",
+    "reasons": [
+     "new_agent"
+    ]
+   },
+   {
+    "what": "Ana approved with her own signature",
+    "explorer": "https://ccdexplorer.io/testnet/transaction/9783feb941276a4b6fdce30c754fa0e4477ea51c2cfe0d8cca456f1b8796b14d",
+    "tx": "9783feb941276a4b6fdce30c754fa0e4477ea51c2cfe0d8cca456f1b8796b14d"
+   },
+   {
+    "what": "Lucy paid, the sponsor account paid the fee",
+    "explorer": "https://ccdexplorer.io/testnet/transaction/20c8ef7501a52fb0ab896e377a62d45e0b01fd3700b39d3301324595f6f2a193",
+    "tx": "20c8ef7501a52fb0ab896e377a62d45e0b01fd3700b39d3301324595f6f2a193"
+   },
+   {
+    "what": "PharmaBot verified the payment on chain and delivered: refill #1042"
+   },
+   {
+    "what": "Night Guard wrote the record's fingerprint on chain: ed6b0b35048c…",
+    "explorer": "https://ccdexplorer.io/testnet/transaction/096383ff7afe9f7c67f8239823ba3a9d92bedebd9094165e22e6400615224b84",
+    "tx": "096383ff7afe9f7c67f8239823ba3a9d92bedebd9094165e22e6400615224b84"
+   }
+  ]
+ },
+ {
+  "at": "2026-11-25T04:40:57.379Z",
+  "network": "testnet",
+  "record": {
+   "v": 1,
+   "at": "2026-11-25T04:40:45.364Z",
+   "guardian": "night-guard",
+   "request": {
+    "from": "PharmaBot",
+    "amount": 2,
+    "currency": "CCD",
+    "payee": "4sPGmfGr257NUVUNo1wdJS8kpMrvw17dSE9Fi8xu8jsATzKLrt"
+   },
+   "evidence": {
+    "network": "testnet",
+    "asked": "JyP9XJXMAhzipCixSXGhm",
+    "kind": "ccd",
+    "linked": true,
+    "badge": "JyP9XJXMAhzipCixSXGhm",
+    "agent": 1205,
+    "owner": "4sPGmfGr257NUVUNo1wdJS8kpMrvw17dSE9Fi8xu8jsATzKLrt",
+    "status": "Active",
+    "card_sha256": "e3c742de82b823851ee8961a187038e845847f9369a7f3fe9429037575c9fff8",
+    "pinned_sha256": "e3c742de82b823851ee8961a187038e845847f9369a7f3fe9429037575c9fff8",
+    "badge_valid": true
+   },
+   "verdict": "OK",
+   "reasons": [
+    {
+     "id": "registered",
+     "ok": true
+    },
+    {
+     "id": "active",
+     "ok": true
+    },
+    {
+     "id": "card_intact",
+     "ok": true
+    },
+    {
+     "id": "badge_valid",
+     "ok": true
+    },
+    {
+     "id": "key_linked",
+     "ok": true
+    }
+   ],
+   "decision": {
+    "by": "lucy",
+    "action": "sent"
+   },
+   "payment": {
+    "tx": "4b8050fa3cdbc61c829dbcf076283660e40948b7a5b012aee5709a21b1e2ae92",
+    "delivered": "refill #1042"
+   }
+  },
+  "fingerprint": "7144a962b0220b84823f5c8d21c2bf057b063532e14108e8956143b83261e706",
+  "anchorTx": "f62f2f9076390cf8b6d0b2f747373db2b43243f7c79b7e5265e5abd1a8fbe48f",
+  "steps": [
+   {
+    "what": "PharmaBot answered 402: 2 CCD to 4sPGmf…, badge JyP9XJXMAhzipCixSXGhm"
+   },
+   {
+    "what": "Night Guard: OK — A verified owner answers for this agent (2032 ms)",
+    "verdict": "OK",
+    "reasons": []
+   },
+   {
+    "what": "Lucy paid, the sponsor account paid the fee",
+    "explorer": "https://ccdexplorer.io/testnet/transaction/4b8050fa3cdbc61c829dbcf076283660e40948b7a5b012aee5709a21b1e2ae92",
+    "tx": "4b8050fa3cdbc61c829dbcf076283660e40948b7a5b012aee5709a21b1e2ae92"
+   },
+   {
+    "what": "PharmaBot verified the payment on chain and delivered: refill #1042"
+   },
+   {
+    "what": "Night Guard wrote the record's fingerprint on chain: 7144a962b022…",
+    "explorer": "https://ccdexplorer.io/testnet/transaction/f62f2f9076390cf8b6d0b2f747373db2b43243f7c79b7e5265e5abd1a8fbe48f",
+    "tx": "f62f2f9076390cf8b6d0b2f747373db2b43243f7c79b7e5265e5abd1a8fbe48f"
+   }
+  ]
+ }
+]

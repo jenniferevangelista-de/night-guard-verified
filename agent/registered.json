@@ -1,0 +1,32 @@
+{
+ "night-guard": {
+  "account": "4CGiHvjApBhhUVzXLaATii3YWCDSsgYfrQnPmxydFGV65pRptt",
+  "registerTx": "754564b2ae6b102cddf65c287833c7b62dc14a70084d960bc5d2763c09e1c064",
+  "network": "testnet",
+  "at": "2026-11-16T02:48:09.618Z",
+  "token_id": 1204,
+  "badge": "JyP9XHRsEgVnz5VDioFFj",
+  "gist": "https://gist.github.com/jenniferevangelista-de/be9fb5d633b290520a23f0c20a343411",
+  "agent_uri": "https://gist.githubusercontent.com/jenniferevangelista-de/be9fb5d633b290520a23f0c20a343411/raw/agent-card.json",
+  "card_sha256": "602490b63ef85497a2ea46a71c30cc3d57ab9aed8b937b0bc6d40ba8b7d8fa53",
+  "setUriTx": "37e2645e75d2dc35af1a183883a9a21403fe0f4eb4f5b72dba1a90266fb04e32",
+  "solana_address": "8ucrSYNRifUxWnmgi9mC6bWg69x6HDcaTa7kDaGHyrnd",
+  "solana_namespace": "solana:devnet",
+  "cis8Tx": "4b13094c9176a93ac8c940e79e90ecff01753c8445779aa3cf7fe1d8cd1ed5e2",
+  "externalRefTx": "f1a7045d2663f864d0181bbf70cadc056642a9b7cc11d489bcef6a46e0994af8",
+  "full_card": true
+ },
+ "merchant": {
+  "account": "4sPGmfGr257NUVUNo1wdJS8kpMrvw17dSE9Fi8xu8jsATzKLrt",
+  "registerTx": "0b4a6479ee933d44396b2b23ff0b0deeabee5df60428ecf6e5c26738924307a1",
+  "network": "testnet",
+  "at": "2026-11-16T03:16:12.135Z",
+  "token_id": 1205,
+  "badge": "JyP9XJXMAhzipCixSXGhm",
+  "gist": "https://gist.github.com/jenniferevangelista-de/7f80baf7d51831bec7c7b4d559e40bd0",
+  "agent_uri": "https://gist.githubusercontent.com/jenniferevangelista-de/7f80baf7d51831bec7c7b4d559e40bd0/raw/merchant-card.json",
+  "card_sha256": "f93c0b8a0ec1efcf19571eecc8f55d4f54a4859df9dd26f4e1435080dd83aef1",
+  "setUriTx": "1219113a11913f646c538d2e1185b3c549fe9388f2f9159705de695db7dfda83",
+  "full_card": true
+ }
+}

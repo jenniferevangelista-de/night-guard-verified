@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Night Guard Verified</title>
+<link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="moon" aria-hidden="true">🌙</span> Night Guard <b>Verified</b></div>
+  <div class="net" id="net"><span class="dot"></span> <span id="netText">Connecting to Concordium testnet…</span></div>
+</header>
+
+<main>
+  <section class="left">
+    <h1>An agent is asking Lucy for money.<br><span>Who answers for it?</span></h1>
+    <p class="lead">Lucy is 74. Before she pays an agent, Night Guard asks the Concordium Agent Registry one question and gives her one answer in plain words.</p>
+    <p class="big"><b>548 of 1,595</b> agents on Concordium testnet pass the full check. Two out of three would not get Lucy's money. <span>Measured 1 Dec 2026, median 0.27 s per check.</span></p>
+
+    <h2>Pick a request</h2>
+    <div class="cases" id="cases"></div>
+
+    <h2>Or check any agent yourself</h2>
+    <form id="free">
+      <input id="who" autocomplete="off" spellcheck="false" placeholder="Paste a Concordium badge or a Solana address" aria-label="Badge or Solana address">
+      <button type="submit">Check</button>
+    </form>
+    <p class="note">The requests are samples. Every answer about the agent is read live from the Concordium testnet Agent Registry, in your browser, at the moment you click.</p>
+  </section>
+
+  <section class="phone" aria-live="polite">
+    <div class="screen" id="screen">
+      <div class="empty" id="empty">
+        <div class="big">🛡️</div>
+        <p>Pick a request on the left.</p>
+      </div>
+      <div id="result" hidden>
+        <div class="req" id="req"></div>
+        <div class="verdict" id="verdict">
+          <div class="word" id="word"></div>
+          <div class="headline" id="headline"></div>
+        </div>
+        <p class="say" id="say"></p>
+        <ul class="reasons" id="reasons"></ul>
+        <div class="actions" id="actions"></div>
+        <div class="answer" id="answer" hidden></div>
+        <div class="proof" id="proof"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<section class="runs" id="runs-box" hidden><h2>Real runs on Concordium testnet</h2><p class="note">Recorded with our own test accounts, no manual step. Each link opens the transaction in CCDExplorer.</p><ol id="runs"></ol></section>
+
+<footer>Built on the Concordium testnet Agent Registry (contract 12802) and its hosted MCP server. Every person here is fictional.</footer>
+<script type="module" src="app.js?v=3"></script>
+</body>
+</html>

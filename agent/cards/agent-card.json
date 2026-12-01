@@ -1,0 +1,64 @@
+{
+  "name": "Night Guard Verified",
+  "description": "A family wallet guardian. Before an older person pays an AI agent, it asks the Concordium Agent Registry who answers for that agent and whether the account to be paid is theirs, and answers STOP, ASK the family, or OK. Every verdict leaves a record whose SHA-256 is written on chain.",
+  "url": "https://gist.githubusercontent.com/jenniferevangelista-de/be9fb5d633b290520a23f0c20a343411/raw/agent-card.json",
+  "version": "1.0.0",
+  "defaultInputModes": [
+    "text/markdown",
+    "application/json"
+  ],
+  "defaultOutputModes": [
+    "text/markdown",
+    "application/json"
+  ],
+  "authentication": {
+    "schemes": []
+  },
+  "skills": [
+    {
+      "id": "check-payee",
+      "name": "Check who answers for an agent before paying",
+      "description": "Badge check, linked-account check, card fingerprint check and a plain-words verdict.",
+      "tags": [
+        "agent-registry",
+        "wallet-safety",
+        "x402"
+      ]
+    }
+  ],
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "extensions": [
+      {
+        "uri": "https://docs.concordium.com/a2a-extensions/concordium-badge/v1",
+        "description": "Verified by Concordium badge — on-chain agent identity in a CIS-8004 registry",
+        "required": false,
+        "params": {
+          "tokenAddress": "ccd:4221332d34e1694168c2a0c0b3fd0f27/cis-2:JyP9XHRsEgVnz5VDioFFj",
+          "owner": {
+            "account": "ccd:4221332d34e1694168c2a0c0b3fd0f27:4CGiHvjApBhhUVzXLaATii3YWCDSsgYfrQnPmxydFGV65pRptt"
+          },
+          "agentWallet": "ccd:4221332d34e1694168c2a0c0b3fd0f27:4CGiHvjApBhhUVzXLaATii3YWCDSsgYfrQnPmxydFGV65pRptt",
+          "contracts": {
+            "cis8004": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12802.0",
+            "cis8": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12801.0"
+          },
+          "verify": "Resolve tokenAddress via CIS-8004 agent_of; confirm owner + status=Active + card SHA-256 == metadata_hash.",
+          "verification": {
+            "service": "Concordium Agent Registry",
+            "verifyUrl": "https://agent-registry-mcp.concordium.com/v1/badge-check/JyP9XHRsEgVnz5VDioFFj",
+            "mcp": "https://agent-registry-mcp.concordium.com/mcp",
+            "docs": "https://docs.concordium.com/en/mainnet/technical-reference/agent-registry/concordium-badge.html"
+          }
+        }
+      }
+    ]
+  },
+  "registrations": [
+    {
+      "agentId": 1204,
+      "agentRegistry": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12802.0"
+    }
+  ]
+}
