@@ -118,8 +118,19 @@ An agent younger than 7 days is never a straight OK. On 25 November, with both a
 - **It depends on one hosted service.** If the registry is down the guardian stops everything, which is safe but not useful.
 - **Sample requests.** In the demo the payment requests are samples and no payment is made; the registry answers are live.
 
+## Path to production
+
+1. **Mainnet.** The same contracts with real CCD. The family limit and the 7-day age rule become settings per household.
+2. **Wallets call one check.** A wallet partner embeds the single call `check_agent` before any agent payment.
+3. **Concordium ID and Verify and Access for Ana,** so her approval is tied to a verified person. Not used in this version.
+4. **Sponsored fees** (already working on testnet) with a per-payment cap and a budget per household, so an elderly user never needs gas.
+5. **The registry is the scarce part.** The value grows with every agent that links its address and keeps its card intact (on 1 December, 34% pass).
+
+Limits we state openly: it proves accountability, not honesty, and one hosted registry is a single point of dependency (the guardian fails closed). See "Where it breaks" above.
 ## Status
 
 Solo project by Jennifer Evangelista.
 
 Every person here (Lucy, Ana) is fictional. Testnet only.
+
+License: [MIT](LICENSE).
