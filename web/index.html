@@ -16,10 +16,11 @@
 <main>
   <section class="left">
     <h1>An agent is asking Lucy for money.<br><span>Who answers for it?</span></h1>
-    <p class="lead">Lucy is 74. Before she pays an agent, Night Guard asks the Concordium Agent Registry one question and gives her one answer in plain words.</p>
+    <p class="lead"><b>An agent can lie about who it is. Its registry record can't.</b> Lucy is 74. Before she pays an agent, Night Guard asks the Concordium Agent Registry one question and gives her one answer in plain words.</p>
     <p class="big"><b>548 of 1,595</b> agents on Concordium testnet pass the full check. Two out of three would not get Lucy's money. <span>Measured 1 Dec 2026, median 0.27 s per check.</span></p>
 
-    <h2>Pick a request</h2>
+    <h2>Try to fool it</h2>
+    <p class="note">Six ways an agent tries to get Lucy's money: no badge, a switched-off agent, a made-up badge, a copied badge paying another account, and two honest requests. Pick one.</p>
     <div class="cases" id="cases"></div>
 
     <h2>Or check any agent yourself</h2>
@@ -55,6 +56,6 @@
 <section class="runs" id="runs-box" hidden><h2>Real runs on Concordium testnet</h2><p class="note">Recorded with our own test accounts, no manual step. Each link opens the transaction in CCDExplorer.</p><ol id="runs"></ol></section>
 
 <footer>Built on the Concordium testnet Agent Registry (contract 12802) and its hosted MCP server. Every person here is fictional.</footer>
-<script type="module" src="app.js?v=3"></script>
+<script type="module" src="app.js?v=4"></script>
 </body>
 </html>

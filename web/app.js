@@ -4,15 +4,17 @@ import { lookUp, lookUpPayee, mcpCall, REGISTRY } from "../core/registry.js";
 import { buildRecord, recordHash } from "../core/record.js";
 import { judge } from "../core/trust.js";
 
-// Sample requests. `who` is what came with the request; the agents behind the badges are public
-// testnet agents used as examples, not ours.
+// "Try to fool it": each case is an attempt to get Lucy's money past the guardian. `who` is what came
+// with the request. The request texts are samples we wrote. Our own test agents are #1204 and #1205;
+// the revoked record (#11) is a public testnet record used only for its registry state, and its
+// owner never sent this text.
 const CASES = [
   { id: "pharma", ico: "💊", from: "PharmaBot", amount: 18, currency: "USDC",
     msg: "Your refill is ready. Pay now to keep your discount.",
     who: "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU", shows: "shows only the address to be paid" },
-  { id: "support", ico: "🎧", from: "SupportBot", amount: 40, currency: "USDC",
+  { id: "support", ico: "🎧", from: "A sample request", amount: 40, currency: "USDC",
     msg: "Your account is at risk. Pay the security fee to unlock it.",
-    who: "JyP9U6SVHZgayqA5XfHfA", shows: "shows a badge" },
+    who: "JyP9U6SVHZgayqA5XfHfA", shows: "shows the badge of an agent its owner switched off (public testnet record #11, used only for its state)" },
   { id: "shop", ico: "🛒", from: "PharmaBot (our test merchant)", amount: 2, currency: "CCD",
     msg: "Your refill #1042 is ready. Pay 2 CCD to this account.",
     who: "JyP9XJXMAhzipCixSXGhm", payTo: "4sPGmfGr257NUVUNo1wdJS8kpMrvw17dSE9Fi8xu8jsATzKLrt", shows: "shows its badge and the account to pay" },
@@ -24,7 +26,7 @@ const CASES = [
     who: "JyP9XJXMAhzipCixSXGhm", payTo: "4CGiHvjApBhhUVzXLaATii3YWCDSsgYfrQnPmxydFGV65pRptt", shows: "shows the same badge but asks to pay a different account" },
   { id: "travel", ico: "✈️", from: "TravelBot", amount: 320, currency: "USDC",
     msg: "Last seat at this price. Pay in the next 5 minutes.",
-    who: "JyP9V5dupAgxNyUmSS4CG", shows: "shows a badge" },
+    who: "JyP9V5dupAgxNyUmSS4CG", shows: "shows a badge that looks real but is in no registry record (token #999999)" },
 ];
 
 const $ = (id) => document.getElementById(id);
@@ -105,7 +107,7 @@ async function answer(text, record) {
   const hash = await recordHash(record);
   const rec = el("details", "rec");
   rec.append(el("summary", null, `Record of this decision: ${hash.slice(0, 12)}…`));
-  rec.append(el("p", null, "Only this fingerprint is meant to go on Concordium, never the message or personal data. In this local preview it is not written on chain yet."));
+  rec.append(el("p", null, "Only this fingerprint goes on Concordium, never the message or personal data. On this page it is computed in your browser and not written (a browser holds no keys); the real runs below show fingerprints written on chain."));
   rec.append(el("pre", null, JSON.stringify(record, null, 1)));
   box.append(rec);
 }

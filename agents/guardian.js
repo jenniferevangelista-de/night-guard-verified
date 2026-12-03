@@ -2,7 +2,7 @@
 // it only answers "who answers for this agent, and should this payment go ahead?".
 //   POST /check            { from, amount, currency, badge?, payTo?, address? }  → verdict + reasons + record hash
 //   POST /mcp              JSON-RPC 2.0: tools/list, tools/call (tool: check_agent)  — the same check over MCP
-//   GET  /.well-known/agent-card.json   the Agent Card, when agent/agent-card.json exists
+//   GET  /.well-known/agent-card.json   the Agent Card published on chain (agent/cards/agent-card.json)
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { lookUp, lookUpPayee } from "../core/registry.js";
@@ -49,7 +49,9 @@ export function createGuardian({ fetchImpl = fetch } = {}) {
     try {
       if (req.method === "OPTIONS") return send(res, 204, {});
       if (req.method === "GET" && path === "/.well-known/agent-card.json") {
-        const card = await readFile(new URL("../agent/agent-card.json", import.meta.url), "utf8").catch(() => null);
+        // The published card lives in agent/cards/; scripts/make-card.js can also write a local draft to agent/.
+        const card = await readFile(new URL("../agent/cards/agent-card.json", import.meta.url), "utf8")
+          .catch(() => readFile(new URL("../agent/agent-card.json", import.meta.url), "utf8")).catch(() => null);
         if (!card) return send(res, 404, { error: "the Agent Card is not published yet" });
         res.writeHead(200, { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" }); return res.end(card);
       }

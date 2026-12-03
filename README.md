@@ -1,11 +1,36 @@
 # 🌙 Night Guard Verified
 
+> **An agent can lie about who it is. Its registry record can't.**
+
 **▶ Try it live: [jenniferevangelista-de.github.io/night-guard-verified/](https://jenniferevangelista-de.github.io/night-guard-verified/)** · no wallet, no install: every answer is read live from Concordium testnet in your browser.  
 **▶ Demo video (2:30):** [youtu.be/fcVf8fx5y5s](https://youtu.be/fcVf8fx5y5s)
 
 **Before Lucy, 74, pays an agent, Night Guard asks the Concordium Agent Registry one question: who answers for it?** The answer comes back in a fraction of a second, in plain words: **STOP**, **ASK ANA** (her daughter decides) or **OK**.
 
 Built for the [Concordium Trusted Agents Hackathon](https://www.encodeclub.com/programmes/concordium-trusted-agents-hackathon). Night Guard is a wallet guardian that already runs on Solana; this project makes it accountable on Concordium and teaches it to demand the same from every agent that asks for money.
+
+## Try to fool it
+
+Every row is a button on the [live page](https://jenniferevangelista-de.github.io/night-guard-verified/), answered live by the testnet registry when you click.
+
+| Attempt to get Lucy's money | What Night Guard checks | Verdict |
+|---|---|---|
+| Ask with just an address to pay, no badge | Has any registered agent linked this address with its own signature (CIS-8)? | **STOP** |
+| Show the badge of an agent its owner switched off | Is the on-chain record Active? | **STOP** |
+| Show a badge that is in no registry record | Does the CIS-8004 record exist? | **STOP** |
+| Copy a real, valid badge but ask to be paid into another account | Is the account to be paid the owner on that record? | **STOP** |
+| A real agent, but new or above Lucy's limit (60 CCD) | Age of the record and the family limit | **ASK ANA** |
+| A real agent, more than 7 days old, its own account, 2 CCD | All of the above | **OK** |
+
+**What the chain guarantees, and what Night Guard adds** (stated plainly, so nobody has to guess):
+
+| Rule | Where it is enforced |
+|---|---|
+| Who owns an agent, its status, the hash of its card, which external keys it linked | **On chain**: Agent Registry (CIS-8004) and External Key Registry (CIS-8); nobody can fake these |
+| The served Agent Card matches the hash pinned on chain | Checked by Night Guard on every request (via the registry's badge check) |
+| STOP / ASK ANA / OK, the 7-day age rule, the family limit | **Off chain**: a pure function in `core/trust.js`, the same in the browser and in the service |
+| Every decision leaves a record | Its SHA-256 is **written on chain**; the content is not |
+| Ana's approval | Signed by her account and written on chain as a hash; in this version it does not block a payment by itself (see "Where it breaks") |
 
 ## Measured on Concordium testnet
 
@@ -61,7 +86,7 @@ npm run live
 npm run serve
 ```
 
-- `npm test`: 18 known-answer tests, no network. Three fixtures are real answers of the testnet registry.
+- `npm test`: 32 tests, no network (also run by GitHub Actions on every push). 26 known-answer tests of the trust rule, the record and x402, where three fixtures are real answers of the testnet registry, plus 6 tests of the guardian service: Agent Card, MCP `check_agent`, and that it fails closed (STOP) when the registry cannot be reached.
 - `npm run live`: 5 checks against testnet with a known answer.
 - `npm run live:x402` and `npm run live:flow`: the x402 merchant and the whole decision flow, live, with no key.
 - Node 20 or newer. The guardian's core has no dependencies; the agent's own account and signing use `@concordium/web-sdk`.
@@ -69,7 +94,7 @@ npm run serve
 ## Accounts and keys
 
 - **Every account the code uses is a disposable testnet account** opened in code by `scripts/agent-account.js` with a test identity from the official testnet identity provider (sample data, no real person). The seed is generated on the machine, lives only in `.secrets/` (ignored by git) and is never printed.
-- **No person's wallet is used by the code.** A human wallet appears only as the human in the story: Lucy pays and Ana approves in the browser wallet.
+- **No person's wallet is used by the code.** In the recorded runs Lucy and Ana are disposable test accounts driven by scripts; in production they would approve and pay from the Concordium Browser Wallet.
 - Testnet only. Nothing here can touch mainnet.
 
 ### On chain so far (Concordium testnet, 16 November 2026)
@@ -117,6 +142,8 @@ An agent younger than 7 days is never a straight OK. On 25 November, with both a
 - **Almost nobody links an external key yet.** On testnet the indexer lists a single external key, so today most honest agents would land on ASK ANA, not OK.
 - **It depends on one hosted service.** If the registry is down the guardian stops everything, which is safe but not useful.
 - **Sample requests.** In the demo the payment requests are samples and no payment is made; the registry answers are live.
+- **Ana's approval is a record, not a lock.** Her signed approval is on chain, but no contract yet refuses a payment without it; a wallet integration (or a small contract) would make it binding.
+- **One sample case uses a public testnet record we do not own** (#11, revoked by its owner), only to show what a switched-off agent looks like; the request text is ours.
 
 ## Path to production
 
