@@ -1,5 +1,7 @@
 # 🌙 Night Guard Verified
 
+[![tests](https://github.com/jenniferevangelista-de/night-guard-verified/actions/workflows/test.yml/badge.svg)](https://github.com/jenniferevangelista-de/night-guard-verified/actions/workflows/test.yml)
+
 > **An agent can lie about who it is. Its registry record can't.**
 
 **▶ Try it live: [jenniferevangelista-de.github.io/night-guard-verified/](https://jenniferevangelista-de.github.io/night-guard-verified/)** · no wallet, no install: every answer is read live from Concordium testnet in your browser.  
@@ -19,7 +21,7 @@ Every row is a button on the [live page](https://jenniferevangelista-de.github.i
 | Show the badge of an agent its owner switched off | Is the on-chain record Active? | **STOP** |
 | Show a badge that is in no registry record | Does the CIS-8004 record exist? | **STOP** |
 | Copy a real, valid badge but ask to be paid into another account | Is the account to be paid the owner on that record? | **STOP** |
-| A real agent, but new or above Lucy's limit (60 CCD) | Age of the record and the family limit | **ASK ANA** |
+| A real agent, but new, or asking more than Lucy's limit of 50 (60 CCD) | Age of the record and the family limit | **ASK ANA** |
 | A real agent, more than 7 days old, its own account, 2 CCD | All of the above | **OK** |
 | Night Guard itself (agent #1204) asks 5 USDC, showing only its Solana address | Did a registered agent link this address with its own signature (CIS-8)? Then the full badge check on that agent | **OK** |
 
@@ -41,13 +43,15 @@ After an OK or an ASK the page also shows a recorded testnet run with the same v
 |:-:|:-:|:-:|:-:|
 | agents registered on testnet, every one checked | pass the full check (34%) | would be stopped (43%) | median time of one full check (95% under 0.70 s) |
 
-Census of 1 December 2026, registry contract 12802 (on 15 November: 1,191 agents, 307 passing). What the 1,047 that do not pass look like:
+Census of 1 December 2026, registry contract 12802 (on 15 November: 1,191 agents, 307 passing). What the 1,047 that do not pass look like (680 stopped + 367 sent to Ana):
 
 | Why | Agents | What Lucy is told |
 |---|--:|---|
 | Public card cannot be read | 363 | STOP: this agent hides who it is |
 | Revoked by its owner | 289 | STOP: this agent was switched off |
 | Card changed after registration | 25 | STOP: this agent changed its story |
+| Listed by the registry's index, but the badge check found no on-chain record at that moment | 3 | STOP: nobody answers for this agent |
+| *Stopped, in all* | *680* | |
 | Badge missing or incomplete in the card | 367 | ASK ANA: registered, but its badge is incomplete |
 
 Reproduce it: `npm run census` (tens of minutes, read-only, writes [docs/census.json](docs/census.json)). The census judges the registry record alone, as if the address to be paid were already linked.
@@ -57,7 +61,7 @@ Reproduce it: `npm run census` (tens of minutes, read-only, writes [docs/census.
 ![Architecture](docs/architecture.svg)
 
 1. **Look up.** The request comes with a badge, or just with the address to be paid. For an address, the guardian asks the External Key Registry (CIS-8) which agent linked that key with its own signature. Then it runs the full badge check: on-chain record, status, Agent Card fetched and hashed, hash compared with the one pinned on chain.
-2. **Trust rule.** A small pure function turns that evidence into one verdict. A real badge shown without a linked address is never enough, because a badge can be copied. A verified owner is not the same as a safe payment: new agents and amounts above Lucy's limit go to her family.
+2. **Trust rule.** A small pure function turns that evidence into one verdict. A real badge shown without a linked address is never enough, because a badge can be copied. A verified owner is not the same as a safe payment: new agents and amounts above Lucy's limit go to her family. The limit is one number, 50 (`FAMILY_LIMIT` in `core/trust.js`), compared with the amount in whatever currency the request uses: 50 CCD and 50 USDC count the same. Limits per currency are part of milestone 1 below.
 3. **One sentence.** Big letters, plain words, the reasons listed under it.
 4. **Record.** Evidence, verdict and decision become one record. Only its SHA-256 is meant to go on chain, never the message or personal data.
 
@@ -90,8 +94,8 @@ npm run live
 npm run serve
 ```
 
-- `npm test`: 32 tests, no network (also run by GitHub Actions on every push). 26 known-answer tests of the trust rule, the record and x402, where three fixtures are real answers of the testnet registry, plus 6 tests of the guardian service: Agent Card, MCP `check_agent`, and that it fails closed (STOP) when the registry cannot be reached.
-- `npm run live`: 5 checks against testnet with a known answer.
+- `npm test`: 39 tests, no network (also run by GitHub Actions on every push). 30 known-answer tests of the trust rule, the record (and which recorded run the page shows) and x402, where three fixtures are real answers of the testnet registry; 6 tests of the guardian service: Agent Card, MCP `check_agent`, and that it fails closed (STOP) when the registry cannot be reached; 3 tests of the `NG_NETWORK` switch.
+- `npm run live`: 6 checks against testnet with a known answer, including Night Guard's own linked Solana address (OK).
 - `npm run live:x402` and `npm run live:flow`: the x402 merchant and the whole decision flow, live, with no key.
 - Node 20 or newer. The guardian's core has no dependencies; the agent's own account and signing use `@concordium/web-sdk`.
 
@@ -145,6 +149,7 @@ An agent younger than 7 days is never a straight OK. On 25 November, with both a
 - **A badge alone proves nothing about the sender.** Without a linked address the guardian can only say "ask your family".
 - **Almost nobody links an external key yet.** On testnet the indexer lists a single external key, so today most honest agents would land on ASK ANA, not OK.
 - **It depends on one hosted service.** If the registry is down the guardian stops everything, which is safe but not useful.
+- **One limit for every currency.** The family limit of 50 is compared with the amount as written, so 50 CCD and 50 USDC count the same.
 - **Sample requests.** In the demo the payment requests are samples and no payment is made; the registry answers are live.
 - **Ana's approval is a record, not a lock.** Her signed approval is on chain, but no contract yet refuses a payment without it; a wallet integration (or a small contract) would make it binding.
 - **One sample case uses a public testnet record we do not own** (#11, revoked by its owner), only to show what a switched-off agent looks like; the request text is ours.
