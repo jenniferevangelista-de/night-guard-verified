@@ -1,5 +1,5 @@
-// Live check against the Concordium testnet Agent Registry: four requests with a known answer.
-// Run: npm run live
+// Live check against the Concordium testnet Agent Registry: five requests with a known answer,
+// then the external-key lookup on its own (six checks in all). Run: npm run live
 import { agentByExternalKey, lookUp, mcpCall, REGISTRY } from "../core/registry.js";
 import { judge } from "../core/trust.js";
 
@@ -8,6 +8,7 @@ const cases = [
   { name: "revoked agent", who: "JyP9U6SVHZgayqA5XfHfA", expect: "STOP" },
   { name: "badge the registry does not know", who: "JyP9V5dupAgxNyUmSS4CG", expect: "STOP" },
   { name: "Solana address nobody has linked", who: "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU", expect: "STOP" },
+  { name: "Night Guard's own Solana address, linked to agent #1204", who: "8ucrSYNRifUxWnmgi9mC6bWg69x6HDcaTa7kDaGHyrnd", expect: "OK" },
 ];
 
 const status = await mcpCall("network_status", { network: REGISTRY.network });
