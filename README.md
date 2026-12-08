@@ -95,7 +95,7 @@ npm run serve
 
 - **Every account the code uses is a disposable testnet account** opened in code by `scripts/agent-account.js` with a test identity from the official testnet identity provider (sample data, no real person). The seed is generated on the machine, lives only in `.secrets/` (ignored by git) and is never printed.
 - **No person's wallet is used by the code.** In the recorded runs Lucy and Ana are disposable test accounts driven by scripts; in production they would approve and pay from the Concordium Browser Wallet.
-- Testnet only. Nothing here can touch mainnet.
+- Every write is testnet only: the signing code refuses to run when `NG_NETWORK` is not `testnet`. With `NG_NETWORK=mainnet` the guardian only reads the mainnet registry.
 
 ### On chain so far (Concordium testnet, 16 November 2026)
 
@@ -147,17 +147,46 @@ An agent younger than 7 days is never a straight OK. On 25 November, with both a
 
 ## Path to production
 
-1. **Mainnet.** The same contracts with real CCD. The family limit and the 7-day age rule become settings per household.
-2. **Wallets call one check.** A wallet partner embeds the single call `check_agent` before any agent payment.
-3. **Concordium ID and Verify and Access for Ana,** so her approval is tied to a verified person. Not used in this version.
-4. **Sponsored fees** (already working on testnet) with a per-payment cap and a budget per household, so an elderly user never needs gas.
-5. **The registry is the scarce part.** The value grows with every agent that links its address and keeps its card intact (on 1 December, 34% pass).
+What exists today, what we measured, and what it would take to put this in front of real users.
+
+**Mainnet is a setting, not a port.** The same two contracts are live on mainnet: the Agent Registry (CIS-8004) at index **10082** and the External Key Registry (CIS-8) at index **10081**, as the hosted registry reports them itself (MCP tool `contract_info`, read 8 December 2026, when 5,860 agents were registered on mainnet). `NG_NETWORK=mainnet` points every read of the guardian at them; the default is `testnet` (`core/registry.js`, covered by `test/registry.test.js`). We ran real mainnet reads through the same code: a public mainnet agent's badge check came back valid, and its linked Solana key resolved through contract 10081 back to that agent. Writes (payments, records, Ana's signature) stay on testnet in this version: the signing code refuses to run when `NG_NETWORK` is not `testnet`.
+
+**What one check costs.** A check only reads: no transaction, no fee, no key.
+
+| Measured | Result | Source |
+|---|---|---|
+| One lookup as the guardian does it, all cases | median 0.72 s | `npm run live`, 5 runs, 25 lookups, 8 Dec 2026 |
+| The OK path: Solana address → linked agent → full badge check | 0.71 to 0.73 s | same runs |
+| Slowest case: an address nobody linked (three Solana network names are tried) | median 1.06 s | same runs |
+| The badge check alone | median 0.27 s, 95% under 0.70 s | census of all 1,595 testnet agents, 1 Dec 2026 |
+| Writing one record's fingerprint on chain (optional) | 3.3 to 4.1 CCD | our seven record transactions on testnet, fee read from the wallet proxy |
+
+Mainnet fees follow the same rule (a fixed price in euro per unit of energy). On 8 December the two networks' fee parameters were within 2% of each other, so a record should cost about the same number of CCD on mainnet, which at the chain's own CCD/EUR rate is under one euro cent. We have not written a record on mainnet.
+
+**Who integrates it.** One call before money moves: `check_agent` over MCP or `POST /check` over HTTP, both served by `agents/guardian.js`.
+
+- **Concordium wallets** (Browser Wallet, mobile wallet): when an agent or a dApp asks the user to pay, call the check and show STOP, ASK or OK above the confirm button.
+- **x402 clients**: after a 402, pass the `badge` and `payTo` from the payment requirement to `check_agent` and pay only on OK, or on ASK once the family has said yes. `scripts/flow-onchain.js` does exactly this on testnet.
+- **Agents that pay other agents**: the same call, over MCP.
+
+Nobody has integrated it yet. This is the plan, not a partnership.
+
+**How Ana's approval becomes binding (future work, not built).** Today her approval is signed by her account and written on chain, but nothing refuses a payment without it. Two ways to close that gap: a wallet integration, where the wallet will not sign a payment that Night Guard marked ASK until it sees Ana's approval for that record's fingerprint; or a protocol-level lock, where Lucy's money sits behind a contract or token rule that releases a payment above her limit only with Ana's co-signature.
+
+**Three milestones.**
+
+1. **Mainnet guardian, read only.** Run the guardian with `NG_NETWORK=mainnet` as a public `check_agent` endpoint, publish a mainnet census, and turn the family limit and the 7-day rule into settings per household (with the limit per currency).
+2. **One real integration.** One Concordium wallet flow or one x402 client calls the check before paying. Ana gets the ASK on her phone; records go on mainnet; sponsored fees (already working on testnet) get a per-payment cap and a budget per household, so Lucy never needs CCD for fees. Concordium ID or Verify and Access for Ana, so her approval is tied to a verified person (not used in this version).
+3. **Binding approval and no single point of dependency.** The wallet or a protocol-level lock enforces Ana's yes, and the guardian can read the chain directly when the hosted registry is down instead of only failing closed.
+
+The value grows with every agent that links its address and keeps its card intact (on 1 December, 34% of testnet agents pass).
 
 Limits we state openly: it proves accountability, not honesty, and one hosted registry is a single point of dependency (the guardian fails closed). See "Where it breaks" above.
+
 ## Status
 
 Solo project by Jennifer Evangelista.
 
-Every person here (Lucy, Ana) is fictional. Testnet only.
+Every person here (Lucy, Ana) is fictional. Every payment and record is on testnet.
 
 License: [MIT](LICENSE).
