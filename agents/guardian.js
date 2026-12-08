@@ -9,7 +9,7 @@ import { lookUp, lookUpPayee } from "../core/registry.js";
 import { buildRecord, recordHash } from "../core/record.js";
 import { judge } from "../core/trust.js";
 
-const TOOL = {
+export const TOOL = {
   name: "check_agent",
   description: "Before paying an agent: checks on the Concordium Agent Registry who answers for it and returns STOP, ASK (a family member must decide) or OK, with the reasons. Give `badge` and `payTo` for a Concordium payment (x402), or `address` for a Solana address to be paid.",
   inputSchema: {
@@ -37,6 +37,24 @@ export async function checkAgent(input, fetchImpl = fetch) {
   return { verdict: result.verdict, headline: result.headline, say: result.say, reasons: result.reasons, owner: result.owner, badge: found.badge, checked_in_ms: found.ms, record, record_sha256: await recordHash(record) };
 }
 
+/**
+ * One MCP JSON-RPC message in, one reply out (null for a notification, which gets no reply).
+ * Shared by POST /mcp here and by the stdio entry point agents/guardian-mcp.js.
+ */
+export async function handleRpc(rpc, fetchImpl = fetch) {
+  const id = rpc?.id ?? null;
+  const reply = (result) => ({ jsonrpc: "2.0", id, result });
+  if (rpc?.method === "initialize") return reply({ protocolVersion: "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "night-guard", version: "0.1.0" } });
+  if (rpc?.id === undefined && String(rpc?.method ?? "").startsWith("notifications/")) return null;
+  if (rpc?.method === "ping") return reply({});
+  if (rpc?.method === "tools/list") return reply({ tools: [TOOL] });
+  if (rpc?.method === "tools/call" && rpc.params?.name === TOOL.name) {
+    try { return reply({ content: [{ type: "text", text: JSON.stringify(await checkAgent(rpc.params.arguments ?? {}, fetchImpl)) }], isError: false }); }
+    catch (e) { return reply({ content: [{ type: "text", text: String(e.message ?? e) }], isError: true }); }
+  }
+  return { jsonrpc: "2.0", id, error: { code: -32601, message: "method not found" } };
+}
+
 const readBody = (req) => new Promise((ok, no) => {
   let data = ""; req.on("data", (c) => { data += c; if (data.length > 20_000) { no(Object.assign(new Error("too large"), { code: 413 })); req.destroy(); } });
   req.on("end", () => { try { ok(data ? JSON.parse(data) : {}); } catch { no(Object.assign(new Error("body is not JSON"), { code: 400 })); } });
@@ -57,15 +75,9 @@ export function createGuardian({ fetchImpl = fetch } = {}) {
       }
       if (req.method === "POST" && path === "/check") return send(res, 200, await checkAgent(await readBody(req), fetchImpl));
       if (req.method === "POST" && path === "/mcp") {
-        const rpc = await readBody(req);
-        const reply = (result) => send(res, 200, { jsonrpc: "2.0", id: rpc.id ?? null, result });
-        if (rpc.method === "initialize") return reply({ protocolVersion: "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "night-guard", version: "0.1.0" } });
-        if (rpc.method === "tools/list") return reply({ tools: [TOOL] });
-        if (rpc.method === "tools/call" && rpc.params?.name === TOOL.name) {
-          try { return reply({ content: [{ type: "text", text: JSON.stringify(await checkAgent(rpc.params.arguments ?? {}, fetchImpl)) }], isError: false }); }
-          catch (e) { return reply({ content: [{ type: "text", text: String(e.message ?? e) }], isError: true }); }
-        }
-        return send(res, 200, { jsonrpc: "2.0", id: rpc.id ?? null, error: { code: -32601, message: "method not found" } });
+        const out = await handleRpc(await readBody(req), fetchImpl);
+        if (!out) { res.writeHead(202, { "Access-Control-Allow-Origin": "*" }); return res.end(); }
+        return send(res, 200, out);
       }
       return send(res, 404, { error: "not found" });
     } catch (e) {

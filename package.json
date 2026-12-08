@@ -5,7 +5,7 @@
   "type": "module",
   "description": "A wallet guardian that checks who answers for an agent, on the Concordium Agent Registry, before any money moves.",
   "scripts": {
-    "test": "node --test test/trust.test.js test/record.test.js test/x402.test.js test/guardian.test.js test/registry.test.js",
+    "test": "node --test test/trust.test.js test/record.test.js test/x402.test.js test/guardian.test.js test/registry.test.js test/guardian-mcp.test.js",
     "live": "node scripts/live.js",
     "live:x402": "node scripts/live-x402.js",
     "live:flow": "node scripts/live-flow.js",
@@ -13,12 +13,16 @@
     "merchant": "node agents/merchant.js",
     "guardian": "node agents/guardian.js",
     "census": "node scripts/census.js",
-    "serve": "node scripts/serve.js"
+    "serve": "node scripts/serve.js",
+    "mcp": "node agents/guardian-mcp.js"
   },
   "engines": {
     "node": ">=20"
   },
   "dependencies": {
     "@concordium/web-sdk": "12.0.2"
+  },
+  "bin": {
+    "night-guard-mcp": "agents/guardian-mcp.js"
   }
 }

@@ -73,7 +73,7 @@ If the registry does not answer, the guardian does not guess: no answer means no
 |---|---|---|
 | Agent Registry (CIS-8004) and Verified by Concordium badge | every verdict is built on the agent's on-chain record and badge check | working, read live |
 | Concordium ID (via the Verified by Concordium badge) | indirect: the badge ties the agent to its owner's Concordium account, and a Concordium account is opened from an identity issued by an identity provider. Night Guard reads the identity fields of the registry's badge check (`owner_matches`, `verification_present`, `verify_url_matches`), shows them as their own reason line, and sends a badge whose verify link points elsewhere to the family | working, read live. We do not call Concordium ID or Verify and Access ourselves, and on testnet the identities behind our accounts are the test provider's sample data |
-| Agent Registry MCP server | the guardian's only source of truth: `agent_by_external_reference`, `check_badge`, `agent_by_token_address` | working, read live |
+| Agent Registry MCP server | the guardian's only source of truth: `agent_by_external_reference`, `check_badge`, `agent_by_token_address`. Night Guard is itself an MCP server too: `check_agent` over HTTP or stdio | working, read live |
 | External Key Registry (CIS-8) | ties the Solana address that would be paid to a registered agent | working: Night Guard's Solana key is linked, and looking up that address returns agent #1204 |
 | Night Guard's own registration, Agent Card and badge | the guardian holds itself to the same rule | working: agent #1204, card pinned, badge valid |
 | Sponsored transactions (native, protocol 10 SDK) | a separate sponsor account signs and pays the fee, so Lucy needs no CCD for it | working: Lucy paid exactly 1 CCD and the sponsor paid the fee |
@@ -94,10 +94,43 @@ npm run live
 npm run serve
 ```
 
-- `npm test`: 39 tests, no network (also run by GitHub Actions on every push). 30 known-answer tests of the trust rule, the record (and which recorded run the page shows) and x402, where three fixtures are real answers of the testnet registry; 6 tests of the guardian service: Agent Card, MCP `check_agent`, and that it fails closed (STOP) when the registry cannot be reached; 3 tests of the `NG_NETWORK` switch.
+- `npm test`: 40 tests, no network (also run by GitHub Actions on every push). 30 known-answer tests of the trust rule, the record (and which recorded run the page shows) and x402, where three fixtures are real answers of the testnet registry; 7 tests of the guardian service: Agent Card, MCP `check_agent` over HTTP and over stdio, and that it fails closed (STOP) when the registry cannot be reached; 3 tests of the `NG_NETWORK` switch.
 - `npm run live`: 6 checks against testnet with a known answer, including Night Guard's own linked Solana address (OK).
 - `npm run live:x402` and `npm run live:flow`: the x402 merchant and the whole decision flow, live, with no key.
 - Node 20 or newer. The guardian's core has no dependencies; the agent's own account and signing use `@concordium/web-sdk`.
+
+## Use it from your agent
+
+One call before money moves. Start the service with `npm run guardian` (it listens on `127.0.0.1:4181`), then:
+
+```bash
+curl -s -X POST http://127.0.0.1:4181/check -H 'Content-Type: application/json' \
+  -d '{"from":"PharmaBot","amount":2,"currency":"CCD","badge":"JyP9XJXMAhzipCixSXGhm","payTo":"4sPGmfGr257NUVUNo1wdJS8kpMrvw17dSE9Fi8xu8jsATzKLrt"}'
+```
+
+The answer, shortened (run on 8 December 2026 against testnet; `reasons` is shown by id here, the service sends each with its text):
+
+```json
+{
+ "verdict": "OK",
+ "headline": "A verified owner answers for this agent",
+ "say": "A registered owner answers for PharmaBot, and the amount is within your limit. You can send.",
+ "reasons": ["registered", "active", "card_intact", "badge_valid", "identity_link", "key_linked"],
+ "owner": "4sPGmfGr257NUVUNo1wdJS8kpMrvw17dSE9Fi8xu8jsATzKLrt",
+ "checked_in_ms": 791,
+ "record_sha256": "2b91fde50b0099e2dcf8f50dcf59a3fd381d38f9c67083738dfd123596bb5d82"
+}
+```
+
+Give `badge` and `payTo` for a Concordium (x402) payment, or `address` for a Solana address to be paid. If the registry cannot be reached the answer is a 502 with `"verdict": "STOP"`: no answer means no payment.
+
+**Over MCP.** The same check is the tool `check_agent`, over HTTP at `POST /mcp` or as a local stdio server for any MCP client:
+
+```json
+{ "mcpServers": { "night-guard": { "command": "node", "args": ["/path/to/night-guard-verified/agents/guardian-mcp.js"] } } }
+```
+
+After `npm link` the same server is the command `night-guard-mcp`. Add `"env": { "NG_NETWORK": "mainnet" }` to read the mainnet registry instead of testnet.
 
 ## Accounts and keys
 
