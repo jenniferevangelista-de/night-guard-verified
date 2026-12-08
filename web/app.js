@@ -97,7 +97,11 @@ async function check(c) {
     const a = el("a", null, "See the registry's own answer"); a.href = `${REGISTRY.rest}/v1/check-badge/${found.badge}`; a.target = "_blank"; a.rel = "noopener";
     proof.append(a, ". ");
   }
-  if (r.owner) proof.append(`Owner account: ${r.owner}.`);
+  if (r.owner) proof.append(`Owner account: ${r.owner}. `);
+  // The identity part of the registry's badge check, field by field, as the registry returned it.
+  const k = found.check?.checks;
+  const mark = (v) => (v === true ? "✓" : v === false ? "✕" : "–");
+  if (k?.on_chain_agent_found) proof.append(`Identity link in the badge check: owner matches ${mark(k.owner_matches)}, verification present ${mark(k.verification_present)}, verify link matches ${mark(k.verify_url_matches)}.`);
 }
 
 async function answer(text, record) {

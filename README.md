@@ -65,6 +65,7 @@ If the registry does not answer, the guardian does not guess: no answer means no
 | Component | What it does here | Status |
 |---|---|---|
 | Agent Registry (CIS-8004) and Verified by Concordium badge | every verdict is built on the agent's on-chain record and badge check | working, read live |
+| Concordium ID (via the Verified by Concordium badge) | indirect: the badge ties the agent to its owner's Concordium account, and a Concordium account is opened from an identity issued by an identity provider. Night Guard reads the identity fields of the registry's badge check (`owner_matches`, `verification_present`, `verify_url_matches`), shows them as their own reason line, and sends a badge whose verify link points elsewhere to the family | working, read live. We do not call Concordium ID or Verify and Access ourselves, and on testnet the identities behind our accounts are the test provider's sample data |
 | Agent Registry MCP server | the guardian's only source of truth: `agent_by_external_reference`, `check_badge`, `agent_by_token_address` | working, read live |
 | External Key Registry (CIS-8) | ties the Solana address that would be paid to a registered agent | working: Night Guard's Solana key is linked, and looking up that address returns agent #1204 |
 | Night Guard's own registration, Agent Card and badge | the guardian holds itself to the same rule | working: agent #1204, card pinned, badge valid |

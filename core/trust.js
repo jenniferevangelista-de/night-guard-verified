@@ -66,14 +66,21 @@ export function judge(request, found, ctx = {}) {
   add("card_intact", true, "Its public card is exactly the one pinned on chain.");
 
   // 4. The badge inside the card does not point back to this agent and this owner.
-  const badgeOk = c.badge_valid === true;
+  //    The identity link is part of it: the badge must name the registry as verifier and its verify link
+  //    must point at this very agent. A field the registry did not send is not counted against the agent.
+  const linkOk = c.checks.verification_present !== false && c.checks.verify_url_matches !== false;
+  const badgeOk = c.badge_valid === true && linkOk;
   if (!badgeOk) {
-    const why = (c.issues ?? []).filter((i) => i.severity === "error").map((i) => i.message).join("; ") || "the badge block is incomplete";
+    const why = (c.issues ?? []).filter((i) => i.severity === "error").map((i) => i.message).join("; ")
+      || (linkOk ? "the badge block is incomplete" : "its verify link does not point to this agent's own registry check");
     add("badge_incomplete", false, `Its badge does not check out: ${why}.`);
     return out("ASK", "Registered, but its badge is incomplete",
       `${who} is registered and its card is intact, but its badge does not fully check out. Ask your family before you send.`);
   }
   add("badge_valid", true, `Verified by Concordium: the account ${short(c.on_chain.owner_account)} answers for it.`);
+  if (c.checks.verification_present && c.checks.verify_url_matches) {
+    add("identity_link", true, "Its badge's verify link leads to this agent's own registry check, and the owner is a Concordium account, which is opened from an identity issued by an identity provider.");
+  }
 
   // 5. A badge can be copied: the money must go to the address this agent registered or linked.
   if (found.linked === false) {

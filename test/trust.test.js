@@ -70,6 +70,29 @@ test("valid badge, linked address, small amount, old agent: OK (real answer)", (
   assert.ok(r.reasons.every((x) => x.ok));
 });
 
+test("the identity link from the badge check is shown as its own reason (real answer)", () => {
+  const r = judge(ask(20), byKey(active), OLD);
+  const line = r.reasons.find((x) => x.id === "identity_link");
+  assert.ok(line?.ok);
+  assert.match(line.text, /identity provider/);
+  assert.ok(r.reasons.findIndex((x) => x.id === "identity_link") > r.reasons.findIndex((x) => x.id === "badge_valid"));
+});
+
+test("a badge whose verify link points elsewhere goes to the family, even if the registry calls it valid", () => {
+  const c = structuredClone(active); c.checks.verify_url_matches = false;
+  const r = judge(ask(20), byKey(c), OLD);
+  assert.equal(r.verdict, "ASK");
+  assert.match(r.reasons.at(-1).text, /verify link/);
+  assert.ok(!r.reasons.some((x) => x.id === "identity_link"));
+});
+
+test("a badge check without the identity fields is judged as before, with no identity line", () => {
+  const c = structuredClone(active); delete c.checks.verification_present; delete c.checks.verify_url_matches;
+  const r = judge(ask(20), byKey(c), OLD);
+  assert.equal(r.verdict, "OK");
+  assert.ok(!r.reasons.some((x) => x.id === "identity_link"));
+});
+
 test("a verified agent above the limit still needs the family", () => {
   const r = judge(ask(FAMILY_LIMIT + 1), byKey(active), OLD);
   assert.equal(r.verdict, "ASK");
