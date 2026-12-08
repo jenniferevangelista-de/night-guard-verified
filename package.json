@@ -5,7 +5,7 @@
   "type": "module",
   "description": "A wallet guardian that checks who answers for an agent, on the Concordium Agent Registry, before any money moves.",
   "scripts": {
-    "test": "node --test test/trust.test.js test/record.test.js test/x402.test.js test/guardian.test.js",
+    "test": "node --test test/trust.test.js test/record.test.js test/x402.test.js test/guardian.test.js test/registry.test.js",
     "live": "node scripts/live.js",
     "live:x402": "node scripts/live-x402.js",
     "live:flow": "node scripts/live-flow.js",

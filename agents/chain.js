@@ -7,6 +7,7 @@ import {
   DataBlob, Energy, Parameter, ReceiveName, signTransaction, Transaction, TransactionExpiry,
 } from "@concordium/web-sdk";
 import { ConcordiumGRPCNodeClient, credentials } from "@concordium/web-sdk/nodejs";
+import { REGISTRY } from "../core/registry.js";
 
 const NET = "Testnet";
 const client = new ConcordiumGRPCNodeClient("grpc.testnet.concordium.com", 20000, credentials.createSsl());
@@ -14,6 +15,8 @@ export const explorerTx = (hash) => `https://ccdexplorer.io/testnet/transaction/
 
 /** Loads an agent account opened by scripts/agent-account.js. Returns its address and a signer; the key stays inside. */
 export function loadAgent(name) {
+  // Reads may point at mainnet (NG_NETWORK=mainnet); every write here is signed for testnet only.
+  if (REGISTRY.network !== "testnet") throw new Error(`writes are testnet only, but NG_NETWORK is ${REGISTRY.network}`);
   const s = JSON.parse(readFileSync(new URL(`../.secrets/${name}.json`, import.meta.url), "utf8"));
   if (s.network !== NET || s.step !== "open") throw new Error(`agent account "${name}" is not open on testnet`);
   const key = ConcordiumHdWallet.fromHex(s.seed, NET).getAccountSigningKey(0, 0, 0).toString("hex");

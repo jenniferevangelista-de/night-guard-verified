@@ -1,18 +1,41 @@
 // Reads from the Concordium Agent Registry. No keys, no wallet: every call here is a public read.
 // Works the same in Node 20+ and in the browser (the service allows cross-origin requests).
 
-export const REGISTRY = {
-  rest: "https://agent-registry-mcp.concordium.com",
-  mcp: "https://agent-registry-mcp.concordium.com/mcp",
-  indexer: "https://agent-registry-indexer.concordium.com",
-  network: "testnet",
-  cis8004: { index: 12802, subindex: 0 }, // Agent Registry on testnet
-  cis8: { index: 12801, subindex: 0 }, // External Key Registry on testnet
-  explorer: "https://testnet.ccdscan.io",
+// The contract addresses are the ones the hosted registry reports itself (MCP tool `contract_info`, read 8 Dec 2026).
+// Solana keys: CAIP-2 names under which a key may have been linked. The first one is the one we register with.
+export const NETWORKS = {
+  testnet: {
+    network: "testnet",
+    cis8004: { index: 12802, subindex: 0 }, // Agent Registry on testnet
+    cis8: { index: 12801, subindex: 0 }, // External Key Registry on testnet
+    explorer: "https://testnet.ccdscan.io",
+    solanaNamespaces: ["solana:devnet", "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1", "solana:mainnet"],
+  },
+  mainnet: {
+    network: "mainnet",
+    cis8004: { index: 10082, subindex: 0 }, // Agent Registry on mainnet
+    cis8: { index: 10081, subindex: 0 }, // External Key Registry on mainnet
+    explorer: "https://ccdscan.io",
+    solanaNamespaces: ["solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp", "solana:mainnet"],
+  },
 };
 
-/** CAIP-2 names under which a Solana key may have been linked. The first one is the one we register with. */
-export const SOLANA_NAMESPACES = ["solana:devnet", "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1", "solana:mainnet"];
+/** The registry settings for one network. Throws on a name it does not know, so a typo never falls back silently. */
+export function registryFor(name = "testnet") {
+  const net = NETWORKS[String(name).trim().toLowerCase()];
+  if (!net) throw new Error(`unknown network "${name}": use testnet or mainnet`);
+  return {
+    rest: "https://agent-registry-mcp.concordium.com",
+    mcp: "https://agent-registry-mcp.concordium.com/mcp",
+    indexer: "https://agent-registry-indexer.concordium.com",
+    ...net,
+  };
+}
+
+// NG_NETWORK=mainnet|testnet picks the registry in Node (default testnet). The browser page always reads testnet.
+export const REGISTRY = registryFor(globalThis.process?.env?.NG_NETWORK || "testnet");
+
+export const SOLANA_NAMESPACES = REGISTRY.solanaNamespaces;
 
 const B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
 
