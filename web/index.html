@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Night Guard Verified</title>
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <header>
@@ -20,7 +20,7 @@
     <p class="big"><b>548 of 1,595</b> agents on Concordium testnet pass the full check. Two out of three would not get Lucy's money. <span>Measured 1 Dec 2026, median 0.27 s per check.</span></p>
 
     <h2>Try to fool it</h2>
-    <p class="note">Six ways an agent tries to get Lucy's money: no badge, a switched-off agent, a made-up badge, a copied badge paying another account, and two honest requests. Pick one.</p>
+    <p class="note">Seven requests for Lucy's money: four tricks (no badge, a switched-off agent, a made-up badge, a copied badge paying another account) and three honest ones, the last by Night Guard's own linked Solana address. Pick one.</p>
     <div class="cases" id="cases"></div>
 
     <h2>Or check any agent yourself</h2>
@@ -47,6 +47,7 @@
         <ul class="reasons" id="reasons"></ul>
         <div class="actions" id="actions"></div>
         <div class="answer" id="answer" hidden></div>
+        <div class="recorded" id="recorded" hidden></div>
         <div class="proof" id="proof"></div>
       </div>
     </div>
@@ -56,6 +57,6 @@
 <section class="runs" id="runs-box" hidden><h2>Real runs on Concordium testnet</h2><p class="note">Recorded with our own test accounts, no manual step. Each link opens the transaction in CCDExplorer.</p><ol id="runs"></ol></section>
 
 <footer>Built on the Concordium testnet Agent Registry (contract 12802) and its hosted MCP server. The same check reads the mainnet registry (contract 10082) with <code>NG_NETWORK=mainnet</code>; payments and records stay on testnet. Every person here is fictional.</footer>
-<script type="module" src="app.js?v=5"></script>
+<script type="module" src="app.js?v=6"></script>
 </body>
 </html>

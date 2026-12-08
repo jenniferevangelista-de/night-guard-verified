@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { buildRecord, canonical, recordHash, sha256Hex, verifyRecord } from "../core/record.js";
+import { buildRecord, canonical, pickRecordedRun, recordHash, sha256Hex, verifyRecord } from "../core/record.js";
 import { judge } from "../core/trust.js";
 
 const revoked = JSON.parse(readFileSync(new URL("./fixtures/revoked_11.json", import.meta.url), "utf8"));
@@ -42,4 +42,16 @@ test("changing anything in the record breaks the proof", async () => {
     const copy = structuredClone(r); edit(copy);
     assert.equal(await verifyRecord(copy, h), false);
   }
+});
+
+test("the page shows a recorded run with the same verdict in which money really moved", () => {
+  const flows = JSON.parse(readFileSync(new URL("../docs/flows.json", import.meta.url), "utf8"));
+  const ok = pickRecordedRun(flows, "OK", 5, "USDC");
+  assert.equal(ok.record.decision.action, "sent");
+  assert.ok(ok.steps.some((s) => /fingerprint on chain/.test(s.what) && s.explorer?.startsWith("https://ccdexplorer.io/testnet/transaction/")));
+  const big = pickRecordedRun(flows, "ASK", 60, "CCD");
+  assert.equal(big.record.request.amount, 60);
+  assert.equal(big.record.decision.action, "approved"); // not the run where Ana refused
+  assert.ok(big.steps.some((s) => /Ana approved/.test(s.what) && s.explorer));
+  assert.equal(pickRecordedRun(flows, "STOP", 2, "CCD"), null);
 });

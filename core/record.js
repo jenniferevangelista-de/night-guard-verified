@@ -57,3 +57,14 @@ export const recordHash = (record) => sha256Hex(canonical(record));
 export async function verifyRecord(record, onChainHashHex) {
   return (await recordHash(record)) === String(onChainHashHex).toLowerCase();
 }
+
+/**
+ * From the runs recorded on chain (docs/flows.json), the one that shows what happens after a verdict:
+ * same verdict, money actually moved (Ana approved, or Lucy sent), the same amount if there is one,
+ * otherwise the latest. Null when no recorded run fits.
+ */
+export function pickRecordedRun(flows, verdict, amount, currency) {
+  const paid = (flows ?? []).filter((f) => f.record?.verdict === verdict && ["approved", "sent"].includes(f.record?.decision?.action));
+  const same = paid.filter((f) => f.record.request?.amount === amount && f.record.request?.currency === currency);
+  return (same.length ? same : paid).at(-1) ?? null;
+}

@@ -68,3 +68,9 @@ footer { text-align: center; color: var(--soft); font-size: 13px; padding: 0 16p
 .big { margin: 16px 0 0; font-size: 17px; color: var(--soft); max-width: 56ch; }
 .big b { font-size: 28px; color: var(--ink, #111); display: block; }
 .big span { display: block; font-size: 13px; margin-top: 4px; }
+
+.recorded { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--paper); border-left: 4px solid var(--accent); font-size: 14px; }
+.recorded .rt { font-weight: 700; text-transform: uppercase; letter-spacing: .05em; font-size: 12px; color: var(--accent); }
+.recorded .rn { margin: 4px 0 8px; color: var(--soft); }
+.recorded ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.recorded a { color: var(--accent); }

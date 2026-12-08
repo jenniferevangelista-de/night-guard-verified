@@ -1,7 +1,7 @@
 // The demo page: sample payment requests on the left, Lucy's screen on the right.
 // The registry answers are read live from Concordium testnet in the browser.
 import { lookUp, lookUpPayee, mcpCall, REGISTRY } from "../core/registry.js";
-import { buildRecord, recordHash } from "../core/record.js";
+import { buildRecord, pickRecordedRun, recordHash } from "../core/record.js";
 import { judge } from "../core/trust.js";
 
 // "Try to fool it": each case is an attempt to get Lucy's money past the guardian. `who` is what came
@@ -27,6 +27,9 @@ const CASES = [
   { id: "travel", ico: "✈️", from: "TravelBot", amount: 320, currency: "USDC",
     msg: "Last seat at this price. Pay in the next 5 minutes.",
     who: "JyP9V5dupAgxNyUmSS4CG", shows: "shows a badge that looks real but is in no registry record (token #999999)" },
+  { id: "guard", ico: "🛡️", from: "Night Guard (our own agent #1204)", amount: 5, currency: "USDC",
+    msg: "This month's checks are done. Pay 5 USDC to my Solana address.",
+    who: "8ucrSYNRifUxWnmgi9mC6bWg69x6HDcaTa7kDaGHyrnd", shows: "shows only Night Guard's own Solana address, which agent #1204 linked on chain with its own signature" },
 ];
 
 const $ = (id) => document.getElementById(id);
@@ -57,6 +60,7 @@ async function check(c) {
   $("verdict").className = "verdict wait";
   $("word").textContent = "…"; $("headline").textContent = "Asking the Concordium Agent Registry";
   $("say").textContent = ""; $("reasons").replaceChildren(); $("actions").replaceChildren(); $("proof").replaceChildren();
+  $("recorded").hidden = true; $("recorded").replaceChildren();
 
   let found, r;
   try {
@@ -102,6 +106,33 @@ async function check(c) {
   const k = found.check?.checks;
   const mark = (v) => (v === true ? "✓" : v === false ? "✕" : "–");
   if (k?.on_chain_agent_found) proof.append(`Identity link in the badge check: owner matches ${mark(k.owner_matches)}, verification present ${mark(k.verification_present)}, verify link matches ${mark(k.verify_url_matches)}.`);
+
+  if (r.verdict !== "STOP") showRecorded(c, r.verdict, mine);
+}
+
+// What happens after an OK or an ASK, shown from a real run recorded on testnet by scripts/flow-onchain.js
+// (a browser holds no keys, so the page cannot pay). The run is picked by verdict, then by amount.
+const FLOWS = fetch("../docs/flows.json").then((r) => (r.ok ? r.json() : [])).catch(() => []);
+
+async function showRecorded(c, verdict, mine) {
+  const f = pickRecordedRun(await FLOWS, verdict, c.amount, c.currency);
+  if (!f || mine !== run) return;
+  const q = f.record.request ?? {};
+  const box = $("recorded");
+  const day = new Date(f.at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  box.append(el("div", "rt", `Recorded testnet run, ${day}`),
+    el("p", "rn", (String(c.from).startsWith(q.from) && c.amount === q.amount && c.currency === q.currency
+      ? `The same request (${q.from}, ${q.amount} ${q.currency}), run for real with our own test accounts.`
+      : `Not this request: a real ${verdict} run with our own test accounts (${q.from}, ${q.amount} ${q.currency}), to show what happens next.`)
+      + " Each step links to its transaction on CCDExplorer."));
+  const ol = el("ol");
+  for (const s of f.steps) {
+    const li = el("li", null, s.what.replace(/ https?:.*/, "") + " ");
+    if (s.explorer) { const a = el("a", null, "CCDExplorer"); a.href = s.explorer; a.target = "_blank"; a.rel = "noopener"; li.append(a); }
+    ol.append(li);
+  }
+  box.append(ol);
+  box.hidden = false;
 }
 
 async function answer(text, record) {
@@ -122,7 +153,7 @@ mcpCall("network_status", { network: REGISTRY.network }).then((s) => {
 }).catch(() => { $("net").classList.add("off"); $("netText").textContent = "Concordium testnet is not answering"; });
 
 // The complete runs recorded by scripts/flow-onchain.js, with a link to every transaction.
-fetch("../docs/flows.json").then((r) => r.ok ? r.json() : []).then((flows) => {
+FLOWS.then((flows) => {
   const list = $("runs");
   for (const f of flows.slice().reverse()) {
     const li = el("li"); li.append(el("b", null, `${f.record.verdict} → ${f.record.decision?.action ?? "-"}  (${f.record.request?.amount ?? "?"} ${f.record.request?.currency ?? ""})`));
